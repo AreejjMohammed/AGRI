@@ -1,0 +1,3897 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المنصة الذكية للزراعة - نظام متكامل للتحليل والتنبؤ الجوي</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Orbitron Font for Modern Look -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ========== تحسينات الأنيميشن ========== */
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+            opacity: 0;
+        }
+        
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.7s ease forwards;
+            opacity: 0;
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-in {
+            animation: animateIn 0.6s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
+            opacity: 0;
+        }
+        
+        @keyframes animateIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+        
+        .card-animate {
+            animation: cardAppear 0.6s ease forwards;
+            opacity: 0;
+        }
+        
+        @keyframes cardAppear {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px) rotateX(-10deg); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) rotateX(0); 
+            }
+        }
+        
+        /* أنيميشن الدخول المتتابع */
+        .stagger-children > * {
+            animation: fadeIn 0.5s ease forwards;
+            opacity: 0;
+        }
+        
+        .stagger-children > *:nth-child(1) { animation-delay: 0.1s; }
+        .stagger-children > *:nth-child(2) { animation-delay: 0.2s; }
+        .stagger-children > *:nth-child(3) { animation-delay: 0.3s; }
+        .stagger-children > *:nth-child(4) { animation-delay: 0.4s; }
+        .stagger-children > *:nth-child(5) { animation-delay: 0.5s; }
+        
+        /* تأثيرات Hover متقدمة */
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* توهج النص */
+        .glow-text {
+            text-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(34, 197, 94, 0.5); }
+            to { text-shadow: 0 0 20px rgba(34, 197, 94, 0.8); }
+        }
+        
+        /* توهج البطاقة */
+        .card-glow {
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.1);
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .card-glow:hover {
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.3);
+        }
+        
+        /* باقي الأنميات بدون تغيير */
+        * {
+            font-family: 'Cairo', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        :root {
+            --egypt-blue: #0b3d91;
+            --egypt-red: #c8102e;
+            --egypt-gold: #d4af37;
+            --egypt-dark: #061f4a;
+            --egypt-light: #1a6bc4;
+            --deep-space: #050a1c;
+            --nile-green: #006400;
+            --desert-sand: #f4d03f;
+        }
+        
+        html, body {
+            margin: 0;
+            padding: 0;
+            overscroll-behavior: none;
+            height: 100%;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            min-height: 100vh;
+            direction: rtl;
+            overflow-x: hidden;
+        }
+        
+        #root {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .card {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--nile-green), var(--egypt-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(22, 163, 74, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-danger:hover:not(:disabled) {
+            background: rgba(239, 68, 68, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .form-input {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 14px 16px;
+            color: white;
+            width: 100%;
+            transition: all 0.2s ease;
+            font-size: 16px;
+            line-height: 1.5;
+            outline: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+        
+        .form-select {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 14px 16px;
+            color: white;
+            width: 100%;
+            transition: all 0.2s ease;
+            font-size: 16px;
+            line-height: 1.5;
+            outline: none;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23ffffff' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: left 16px center;
+            background-size: 16px;
+            padding-left: 45px;
+        }
+        
+        .form-select option {
+            background-color: #1e293b;
+            color: white;
+            padding: 12px;
+            font-size: 16px;
+        }
+        
+        .form-input:focus,
+        .form-select:focus {
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+            background-color: rgba(255, 255, 255, 0.12);
+            outline: none;
+        }
+        
+        @media (max-width: 768px) {
+            .form-input, .form-select {
+                font-size: 18px;
+                padding: 16px;
+                border-radius: 12px;
+            }
+            
+            .form-select {
+                padding-left: 50px;
+                background-position: left 20px center;
+            }
+            
+            .card {
+                padding: 1.25rem;
+                border-radius: 20px;
+            }
+            
+            .btn-primary, .btn-secondary, .btn-danger {
+                padding: 16px 28px;
+                font-size: 18px;
+            }
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+            animation: modalAppear 0.3s ease-out;
+        }
+        
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .alert {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 16px;
+            line-height: 1.5;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .alert-error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+        
+        .alert-success {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86efac;
+        }
+        
+        .alert-info {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #93c5fd;
+        }
+        
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: var(--nile-green);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 24px;
+            border-radius: 16px;
+            background: rgba(30, 41, 59, 0.6);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(30, 41, 59, 0.8);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 12px 0;
+            background: linear-gradient(135deg, var(--nile-green), var(--egypt-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            font-size: 0.95rem;
+            color: #9ca3af;
+            margin-top: 8px;
+        }
+        
+        .risk-low { color: #10b981; font-weight: bold; }
+        .risk-medium { color: #f59e0b; font-weight: bold; }
+        .risk-high { color: #ef4444; font-weight: bold; }
+        .profit-positive { color: #10b981; font-weight: bold; }
+        .profit-negative { color: #ef4444; font-weight: bold; }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--nile-green), var(--egypt-blue));
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+        
+        th, td {
+            padding: 16px;
+            text-align: right;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        th {
+            background: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+            color: #9ca3af;
+        }
+        
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-15px) rotate(5deg); }
+            66% { transform: translateY(10px) rotate(-5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        
+        .weather-icon {
+            font-size: 2.5rem;
+            margin-right: 12px;
+            animation: float 8s ease-in-out infinite;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+        }
+        
+        .weather-radar {
+            position: relative;
+            height: 200px;
+            background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .radar-sweep {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: conic-gradient(from 0deg, transparent, rgba(59,130,246,0.3) 10%, transparent 30%);
+            animation: radarSweep 4s linear infinite;
+        }
+        
+        @keyframes radarSweep {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .radar-dot {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(59,130,246,0.7);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px rgba(59,130,246,0.7);
+        }
+        
+        .app-logo {
+            display: flex;
+            align-items: center;
+            font-family: 'Orbitron', 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+        }
+        
+        .app-logo-text {
+            background: linear-gradient(90deg, #fff, var(--nile-green), var(--desert-sand));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-left: 12px;
+        }
+        
+        .app-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--nile-green), var(--egypt-dark));
+            color: white;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            margin-left: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(30, 80, 145, 0.3);
+        }
+        
+        .crop-card {
+            background: rgba(16, 22, 36, 0.7);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            height: 100%;
+            border-top: 4px solid var(--nile-green);
+        }
+        
+        .crop-card:hover {
+            transform: translateY(-5px);
+            background: rgba(16, 22, 36, 0.8);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .agriculture-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--nile-green);
+        }
+        
+        .season-indicator {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .season-winter {
+            background: rgba(59, 130, 246, 0.3);
+            color: #93c5fd;
+        }
+        
+        .season-summer {
+            background: rgba(245, 158, 11, 0.3);
+            color: #fcd34d;
+        }
+        
+        .season-spring {
+            background: rgba(34, 197, 94, 0.3);
+            color: #86efac;
+        }
+        
+        .season-autumn {
+            background: rgba(249, 115, 22, 0.3);
+            color: #fdba74;
+        }
+        
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.2);
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .alert-info {
+            background: rgba(59, 130, 246, 0.2);
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .alert-success {
+            background: rgba(34, 197, 94, 0.2);
+            border-left: 4px solid #22c55e;
+        }
+        
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.2);
+            border-left: 4px solid #ef4444;
+        }
+        
+        .loading-dots {
+            display: inline-block;
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+        
+        .loading-dots div {
+            position: absolute;
+            top: 33px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--nile-green);
+            animation-timing-function: cubic-bezier(0, 1, 1, 0);
+            box-shadow: 0 0 10px var(--nile-green);
+        }
+        
+        .loading-dots div:nth-child(1) {
+            left: 8px;
+            animation: loading-dots1 0.6s infinite;
+        }
+        
+        .loading-dots div:nth-child(2) {
+            left: 8px;
+            animation: loading-dots2 0.6s infinite;
+        }
+        
+        .loading-dots div:nth-child(3) {
+            left: 32px;
+            animation: loading-dots2 0.6s infinite;
+        }
+        
+        .loading-dots div:nth-child(4) {
+            left: 56px;
+            animation: loading-dots3 0.6s infinite;
+        }
+        
+        @keyframes loading-dots1 {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes loading-dots3 {
+            0% { transform: scale(1); }
+            100% { transform: scale(0); }
+        }
+        
+        @keyframes loading-dots2 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(24px, 0); }
+        }
+        
+        .data-card {
+            background: rgba(16, 22, 36, 0.7);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid var(--nile-green);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        
+        .data-card:hover {
+            transform: translateY(-8px);
+            background: rgba(16, 22, 36, 0.8);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .header-gradient {
+            background: linear-gradient(135deg, rgba(11, 61, 145, 0.1) 0%, rgba(6, 31, 74, 0.2) 100%);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .footer-gradient {
+            background: linear-gradient(180deg, transparent 0%, rgba(6, 31, 74, 0.3) 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .tooltip {
+            position: relative;
+        }
+        
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 100;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @media print {
+            .no-print {
+                display: none;
+            }
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.7);
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .nav-link:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-link.active {
+            color: white;
+            background-color: rgba(0, 100, 0, 0.3);
+        }
+        
+        .user-menu {
+            position: relative;
+        }
+        
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px;
+            min-width: 200px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            animation: slideDown 0.2s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .user-dropdown-item {
+            display: block;
+            width: 100%;
+            text-align: right;
+            padding: 10px 15px;
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+        }
+        
+        .user-dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .form-tab {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .tab-btn {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 16px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn.active {
+            color: white;
+            font-weight: 600;
+        }
+        
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--nile-green), var(--egypt-blue));
+            border-radius: 3px 3px 0 0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .input-with-icon .form-input {
+            padding-left: 50px;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            left: 45px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .weather-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin: 2px;
+        }
+        
+        .weather-sunny {
+            background: rgba(250, 204, 21, 0.2);
+            color: #fde047;
+        }
+        
+        .weather-cloudy {
+            background: rgba(148, 163, 184, 0.2);
+            color: #cbd5e1;
+        }
+        
+        .weather-rainy {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+        }
+        
+        .weather-stormy {
+            background: rgba(139, 92, 246, 0.2);
+            color: #c4b5fd;
+        }
+        
+        .weather-windy {
+            background: rgba(45, 212, 191, 0.2);
+            color: #99f6e4;
+        }
+        
+        .temperature-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        
+        .temp-hot {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+        
+        .temp-warm {
+            background: rgba(249, 115, 22, 0.2);
+            color: #fdba74;
+        }
+        
+        .temp-mild {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+        }
+        
+        .temp-cool {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+        }
+        
+        .temp-cold {
+            background: rgba(139, 92, 246, 0.2);
+            color: #c4b5fd;
+        }
+        
+        .weather-chart {
+            height: 200px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            width: 30px;
+            background: linear-gradient(to top, var(--nile-green), var(--egypt-blue));
+            border-radius: 4px 4px 0 0;
+            transition: height 0.3s ease;
+        }
+        
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            text-align: center;
+            width: 30px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        
+        .crop-details-modal {
+            max-width: 700px !important;
+            width: 95% !important;
+        }
+        
+        .scenario-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+        }
+        
+        .action-view {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .action-edit {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        .action-delete {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // 🚀 **التطبيق الرئيسي - مع نظام التحليل الجوي والسيناريوهات الكامل**
+        const { useState, useEffect, useRef, useCallback } = React;
+        
+        // ========== نظام إدارة المستخدمين ==========
+        class UserManager {
+            static KEY = 'agri_platform_users';
+            static CURRENT_USER_KEY = 'agri_current_user';
+            static SCENARIOS_KEY = 'agri_scenarios';
+            
+            static getUsers() {
+                const users = localStorage.getItem(this.KEY);
+                return users ? JSON.parse(users) : [];
+            }
+            
+            static saveUsers(users) {
+                localStorage.setItem(this.KEY, JSON.stringify(users));
+            }
+            
+            static register(userData) {
+                const users = this.getUsers();
+                
+                // التحقق من وجود المستخدم
+                const existingUser = users.find(u => u.email === userData.email);
+                if (existingUser) {
+                    return { success: false, message: 'البريد الإلكتروني مسجل بالفعل' };
+                }
+                
+                // إنشاء مستخدم جديد
+                const newUser = {
+                    id: Date.now().toString(),
+                    name: userData.name,
+                    email: userData.email,
+                    password: userData.password,
+                    phone: userData.phone,
+                    farmSize: userData.farmSize,
+                    region: userData.region,
+                    createdAt: new Date().toISOString(),
+                    role: 'farmer'
+                };
+                
+                users.push(newUser);
+                this.saveUsers(users);
+                
+                // تسجيل الدخول تلقائياً
+                this.setCurrentUser(newUser);
+                
+                return { success: true, user: newUser };
+            }
+            
+            static login(email, password) {
+                const users = this.getUsers();
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (!user) {
+                    return { success: false, message: 'البريد الإلكتروني أو كلمة المرور غير صحيحة' };
+                }
+                
+                this.setCurrentUser(user);
+                return { success: true, user };
+            }
+            
+            static logout() {
+                localStorage.removeItem(this.CURRENT_USER_KEY);
+                return { success: true };
+            }
+            
+            static setCurrentUser(user) {
+                localStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(user));
+            }
+            
+            static getCurrentUser() {
+                const user = localStorage.getItem(this.CURRENT_USER_KEY);
+                return user ? JSON.parse(user) : null;
+            }
+            
+            static updateUser(userId, updates) {
+                const users = this.getUsers();
+                const index = users.findIndex(u => u.id === userId);
+                
+                if (index === -1) return { success: false, message: 'المستخدم غير موجود' };
+                
+                users[index] = { ...users[index], ...updates };
+                this.saveUsers(users);
+                
+                // تحديث المستخدم الحالي
+                const currentUser = this.getCurrentUser();
+                if (currentUser && currentUser.id === userId) {
+                    this.setCurrentUser(users[index]);
+                }
+                
+                return { success: true, user: users[index] };
+            }
+        }
+        
+        // ========== نظام إدارة السيناريوهات ==========
+        class ScenarioManager {
+            static getScenarios(userId) {
+                const allScenarios = localStorage.getItem(UserManager.SCENARIOS_KEY);
+                const scenarios = allScenarios ? JSON.parse(allScenarios) : [];
+                return scenarios.filter(s => s.userId === userId);
+            }
+            
+            static saveScenario(scenario) {
+                const allScenarios = localStorage.getItem(UserManager.SCENARIOS_KEY);
+                const scenarios = allScenarios ? JSON.parse(allScenarios) : [];
+                
+                if (scenario.id) {
+                    // تحديث سيناريو موجود
+                    const index = scenarios.findIndex(s => s.id === scenario.id);
+                    if (index !== -1) {
+                        scenarios[index] = scenario;
+                    }
+                } else {
+                    // إضافة سيناريو جديد
+                    scenario.id = Date.now().toString();
+                    scenario.createdAt = new Date().toISOString();
+                    scenarios.push(scenario);
+                }
+                
+                localStorage.setItem(UserManager.SCENARIOS_KEY, JSON.stringify(scenarios));
+                return scenario;
+            }
+            
+            static deleteScenario(scenarioId) {
+                const allScenarios = localStorage.getItem(UserManager.SCENARIOS_KEY);
+                if (!allScenarios) return false;
+                
+                const scenarios = JSON.parse(allScenarios);
+                const filtered = scenarios.filter(s => s.id !== scenarioId);
+                localStorage.setItem(UserManager.SCENARIOS_KEY, JSON.stringify(filtered));
+                return true;
+            }
+        }
+        
+        // ========== نظام التحليل الجوي ==========
+        class WeatherAnalyzer {
+            static getWeatherData(region) {
+                // بيانات طقس عشوائية للمحاكاة
+                const weatherConditions = ['مشمس', 'غائم', 'ممطر', 'عاصف', 'رعدي'];
+                const seasons = ['شتاء', 'ربيع', 'صيف', 'خريف'];
+                
+                const getRandomCondition = () => {
+                    return weatherConditions[Math.floor(Math.random() * weatherConditions.length)];
+                };
+                
+                const getRandomTemp = () => {
+                    return Math.floor(Math.random() * 40) + 10; // 10-50 درجة
+                };
+                
+                const getRandomHumidity = () => {
+                    return Math.floor(Math.random() * 70) + 20; // 20-90%
+                };
+                
+                const getRandomWindSpeed = () => {
+                    return Math.floor(Math.random() * 30) + 5; // 5-35 كم/س
+                };
+                
+                const today = new Date();
+                const futureDate = new Date();
+                futureDate.setDate(today.getDate() + 7);
+                
+                const forecast = [];
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date();
+                    date.setDate(today.getDate() + i);
+                    
+                    forecast.push({
+                        date: date.toLocaleDateString('ar-EG'),
+                        condition: getRandomCondition(),
+                        temperature: getRandomTemp(),
+                        humidity: getRandomHumidity(),
+                        windSpeed: getRandomWindSpeed(),
+                        rainfall: Math.random() > 0.7 ? Math.floor(Math.random() * 30) : 0
+                    });
+                }
+                
+                return {
+                    current: {
+                        condition: getRandomCondition(),
+                        temperature: getRandomTemp(),
+                        humidity: getRandomHumidity(),
+                        windSpeed: getRandomWindSpeed(),
+                        pressure: 1013 + Math.floor(Math.random() * 20) - 10,
+                        visibility: Math.floor(Math.random() * 20) + 5
+                    },
+                    forecast: forecast,
+                    region: region,
+                    season: seasons[Math.floor(Math.random() * seasons.length)],
+                    lastUpdated: new Date().toLocaleString('ar-EG')
+                };
+            }
+            
+            static analyzeCropWeather(cropType, weatherData) {
+                const cropRequirements = {
+                    قمح: { optimalTemp: [15, 25], optimalRainfall: 500, humidity: [40, 70] },
+                    ذرة: { optimalTemp: [20, 30], optimalRainfall: 600, humidity: [50, 80] },
+                    أرز: { optimalTemp: [20, 35], optimalRainfall: 1000, humidity: [70, 90] },
+                    قطن: { optimalTemp: [20, 30], optimalRainfall: 500, humidity: [50, 70] },
+                    بنجر: { optimalTemp: [15, 25], optimalRainfall: 600, humidity: [60, 80] },
+                    فول: { optimalTemp: [15, 25], optimalRainfall: 400, humidity: [50, 70] },
+                    خضروات: { optimalTemp: [10, 30], optimalRainfall: 400, humidity: [60, 80] }
+                };
+                
+                const requirements = cropRequirements[cropType] || cropRequirements.قمح;
+                const currentTemp = weatherData.current.temperature;
+                const currentHumidity = weatherData.current.humidity;
+                
+                // حساب التوافق
+                let score = 100;
+                let recommendations = [];
+                let warnings = [];
+                
+                // تحليل درجة الحرارة
+                if (currentTemp < requirements.optimalTemp[0]) {
+                    score -= 30;
+                    warnings.push(`درجة الحرارة منخفضة جداً للمحصول. احتياج: ${requirements.optimalTemp[0]}-${requirements.optimalTemp[1]}°C`);
+                } else if (currentTemp > requirements.optimalTemp[1]) {
+                    score -= 30;
+                    warnings.push(`درجة الحرارة مرتفعة جداً للمحصول. احتياج: ${requirements.optimalTemp[0]}-${requirements.optimalTemp[1]}°C`);
+                }
+                
+                // تحليل الرطوبة
+                if (currentHumidity < requirements.humidity[0]) {
+                    score -= 20;
+                    recommendations.push(`الرطوبة منخفضة. يفضل الري المنتظم`);
+                } else if (currentHumidity > requirements.humidity[1]) {
+                    score -= 20;
+                    warnings.push(`الرطوبة مرتفعة جداً. خطر الأمراض الفطرية`);
+                }
+                
+                // تحليل حالة الطقس
+                if (weatherData.current.condition === 'ممطر') {
+                    recommendations.push(`الأمطار جيدة للمحصول. يمكن تقليل الري`);
+                } else if (weatherData.current.condition === 'عاصف') {
+                    score -= 15;
+                    warnings.push(`الرياح القوية قد تضر بالمحصول`);
+                }
+                
+                // تقدير المخاطر
+                let riskLevel = 'منخفض';
+                if (score < 50) riskLevel = 'عالي';
+                else if (score < 70) riskLevel = 'متوسط';
+                
+                return {
+                    score: Math.max(0, score),
+                    riskLevel: riskLevel,
+                    recommendations: recommendations,
+                    warnings: warnings,
+                    requirements: requirements,
+                    analysisDate: new Date().toLocaleString('ar-EG')
+                };
+            }
+        }
+        
+        // ========== نظام المحاصيل ==========
+        const cropData = {
+            قمح: {
+                description: 'المحصول الرئيسي في مصر، يحتاج إلى تربة خصبة وري معتدل',
+                season: 'شتاء',
+                growthPeriod: '120 يوم',
+                waterNeeds: 'متوسطة',
+                profitPerFeddan: 8000,
+                risk: 'منخفض'
+            },
+            ذرة: {
+                description: 'محصول صيفي مهم، يحتاج إلى حرارة ورطوبة كافية',
+                season: 'صيف',
+                growthPeriod: '90 يوم',
+                waterNeeds: 'مرتفعة',
+                profitPerFeddan: 10000,
+                risk: 'متوسط'
+            },
+            أرز: {
+                description: 'محول يحتاج إلى مياه غزيرة وتربة طينية',
+                season: 'صيف',
+                growthPeriod: '150 يوم',
+                waterNeeds: 'مرتفعة جداً',
+                profitPerFeddan: 12000,
+                risk: 'مرتفع'
+            },
+            قطن: {
+                description: 'المحصول النقدي الرئيسي، حساس للتغيرات الجوية',
+                season: 'صيف',
+                growthPeriod: '180 يوم',
+                waterNeeds: 'مرتفعة',
+                profitPerFeddan: 15000,
+                risk: 'مرتفع'
+            },
+            بنجر: {
+                description: 'محصول صناعي، مقاوم للجفاف نسبياً',
+                season: 'شتاء',
+                growthPeriod: '160 يوم',
+                waterNeeds: 'متوسطة',
+                profitPerFeddan: 9000,
+                risk: 'منخفض'
+            },
+            فول: {
+                description: 'بقوليات تثري التربة، تحتاج إلى برد معتدل',
+                season: 'شتاء',
+                growthPeriod: '100 يوم',
+                waterNeeds: 'منخفضة',
+                profitPerFeddan: 6000,
+                risk: 'منخفض جداً'
+            },
+            خضروات: {
+                description: 'مجموعة متنوعة، تحتاج عناية مستمرة',
+                season: 'جميع الفصول',
+                growthPeriod: '45-90 يوم',
+                waterNeeds: 'مرتفعة',
+                profitPerFeddan: 20000,
+                risk: 'متوسط'
+            }
+        };
+        
+        // ========== مكونات النظام ==========
+        
+        // 🎭 **مكون الصفحة المتحركة**
+        const AnimatedPage = React.memo(({ children, className = "", animation = "fade-in", delay = 0 }) => {
+            const [isVisible, setIsVisible] = useState(false);
+            
+            useEffect(() => {
+                const timer = setTimeout(() => {
+                    setIsVisible(true);
+                }, delay);
+                
+                return () => clearTimeout(timer);
+            }, [delay]);
+            
+            return (
+                <div 
+                    className={`${animation} ${className}`}
+                    style={{ 
+                        opacity: isVisible ? 1 : 0,
+                        transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+                        transition: 'opacity 0.5s ease, transform 0.5s ease'
+                    }}
+                >
+                    {children}
+                </div>
+            );
+        });
+        
+        // 🎨 **مكون كارد متحرك**
+        const AnimatedCard = ({ children, className = "", delay = 0, hover = true }) => {
+            const [isVisible, setIsVisible] = useState(false);
+            
+            useEffect(() => {
+                const timer = setTimeout(() => {
+                    setIsVisible(true);
+                }, delay);
+                
+                return () => clearTimeout(timer);
+            }, [delay]);
+            
+            return (
+                <div 
+                    className={`card ${className} ${hover ? 'hover-lift card-glow' : ''}`}
+                    style={{
+                        opacity: isVisible ? 1 : 0,
+                        transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+                        transition: 'all 0.6s cubic-bezier(0.215, 0.61, 0.355, 1)',
+                        transitionDelay: `${delay}ms`
+                    }}
+                >
+                    {children}
+                </div>
+            );
+        };
+        
+        // 📊 **مكون إحصائيات متحرك**
+        const AnimatedStatCard = ({ icon, value, label, color = "green", delay = 0 }) => {
+            const [count, setCount] = useState(0);
+            const [isVisible, setIsVisible] = useState(false);
+            
+            useEffect(() => {
+                const timer = setTimeout(() => {
+                    setIsVisible(true);
+                    
+                    if (typeof value === 'number') {
+                        let start = 0;
+                        const end = parseFloat(value);
+                        const duration = 1500;
+                        const increment = end / (duration / 16);
+                        
+                        const counter = setInterval(() => {
+                            start += increment;
+                            if (start >= end) {
+                                setCount(end);
+                                clearInterval(counter);
+                            } else {
+                                setCount(Math.floor(start));
+                            }
+                        }, 16);
+                    }
+                }, delay);
+                
+                return () => clearTimeout(timer);
+            }, [value, delay]);
+            
+            const colors = {
+                green: 'text-green-400',
+                blue: 'text-blue-400',
+                purple: 'text-purple-400',
+                yellow: 'text-yellow-400'
+            };
+            
+            return (
+                <div 
+                    className="stat-card hover-lift card-glow"
+                    style={{
+                        opacity: isVisible ? 1 : 0,
+                        transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+                        transition: 'all 0.6s ease',
+                        transitionDelay: `${delay}ms`
+                    }}
+                >
+                    <i className={`${icon} ${colors[color]} text-3xl mb-4`}></i>
+                    <div className="stat-value">
+                        {typeof value === 'number' ? count.toLocaleString() : value}
+                    </div>
+                    <div className="stat-label">{label}</div>
+                </div>
+            );
+        };
+        
+        // 🔧 **مكون Input محسن**
+        const OptimizedInput = React.memo(({ 
+            type = "text", 
+            name, 
+            value, 
+            placeholder, 
+            onChange, 
+            onFocus,
+            className = "",
+            required = false,
+            disabled = false,
+            min,
+            step,
+            icon
+        }) => {
+            const inputRef = useRef(null);
+            const [localValue, setLocalValue] = useState(value || "");
+            const [showPassword, setShowPassword] = useState(false);
+            
+            useEffect(() => {
+                setLocalValue(value || "");
+            }, [value]);
+            
+            const handleChange = useCallback((e) => {
+                const newValue = e.target.value;
+                setLocalValue(newValue);
+                
+                requestAnimationFrame(() => {
+                    if (onChange) {
+                        onChange({
+                            target: {
+                                name,
+                                value: newValue,
+                                type: e.target.type
+                            }
+                        });
+                    }
+                });
+            }, [name, onChange]);
+            
+            const inputType = type === 'password' && showPassword ? 'text' : type;
+            
+            return (
+                <div className="input-with-icon">
+                    {icon && <i className={`${icon} input-icon`}></i>}
+                    {type === 'password' && (
+                        <button 
+                            type="button"
+                            className="password-toggle"
+                            onClick={() => setShowPassword(!showPassword)}
+                        >
+                            <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                        </button>
+                    )}
+                    <input
+                        ref={inputRef}
+                        type={inputType}
+                        name={name}
+                        value={localValue}
+                        placeholder={placeholder}
+                        onChange={handleChange}
+                        onFocus={onFocus}
+                        className={`form-input ${icon ? 'pr-12' : ''} ${className}`}
+                        required={required}
+                        disabled={disabled}
+                        min={min}
+                        step={step}
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="off"
+                        spellCheck="false"
+                    />
+                </div>
+            );
+        });
+        
+        // 🔧 **مكون Select محسن**
+        const OptimizedSelect = React.memo(({ 
+            name, 
+            value, 
+            options = [], 
+            placeholder, 
+            onChange, 
+            className = "",
+            required = false,
+            disabled = false
+        }) => {
+            const selectRef = useRef(null);
+            
+            const handleChange = useCallback((e) => {
+                const newValue = e.target.value;
+                
+                requestAnimationFrame(() => {
+                    if (onChange) {
+                        onChange({
+                            target: {
+                                name,
+                                value: newValue,
+                                type: 'select-one'
+                            }
+                        });
+                    }
+                });
+            }, [name, onChange]);
+            
+            return (
+                <select
+                    ref={selectRef}
+                    name={name}
+                    value={value || ""}
+                    onChange={handleChange}
+                    className={`form-select ${className}`}
+                    required={required}
+                    disabled={disabled}
+                >
+                    <option value="">{placeholder || "اختر..."}</option>
+                    {options.map((option) => (
+                        <option 
+                            key={option.value || option} 
+                            value={option.value || option}
+                            style={{
+                                backgroundColor: '#1e293b',
+                                color: 'white',
+                                padding: '12px'
+                            }}
+                        >
+                            {option.label || option}
+                        </option>
+                    ))}
+                </select>
+            );
+        });
+        
+        // 🔐 **مودال تسجيل الدخول/التسجيل**
+        const AuthModal = ({ isOpen, onClose, onSuccess }) => {
+            const [activeTab, setActiveTab] = useState('login');
+            const [formData, setFormData] = useState({
+                name: '',
+                email: '',
+                password: '',
+                confirmPassword: '',
+                phone: '',
+                farmSize: '',
+                region: ''
+            });
+            const [loading, setLoading] = useState(false);
+            const [message, setMessage] = useState({ type: '', text: '' });
+            
+            const regions = [
+                'القاهرة الكبرى',
+                'الإسكندرية',
+                'الدلتا',
+                'الصعيد',
+                'القناة',
+                'الوادي الجديد',
+                'سيناء'
+            ];
+            
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: value
+                }));
+                
+                // مسح الرسائل عند البدء في الكتابة
+                if (message.text) {
+                    setMessage({ type: '', text: '' });
+                }
+            };
+            
+            const validateForm = (isLogin = false) => {
+                if (!isLogin) {
+                    if (!formData.name.trim()) {
+                        return 'الاسم مطلوب';
+                    }
+                    if (!formData.phone.trim()) {
+                        return 'رقم الهاتف مطلوب';
+                    }
+                    if (!formData.farmSize.trim()) {
+                        return 'حقل المزرعة مطلوب';
+                    }
+                    if (!formData.region.trim()) {
+                        return 'المنطقة مطلوبة';
+                    }
+                }
+                
+                if (!formData.email.trim()) {
+                    return 'البريد الإلكتروني مطلوب';
+                }
+                
+                if (!formData.password.trim()) {
+                    return 'كلمة المرور مطلوبة';
+                }
+                
+                if (!isLogin && formData.password !== formData.confirmPassword) {
+                    return 'كلمات المرور غير متطابقة';
+                }
+                
+                if (!isLogin && formData.password.length < 6) {
+                    return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+                }
+                
+                return null;
+            };
+            
+            const handleLogin = async () => {
+                const error = validateForm(true);
+                if (error) {
+                    setMessage({ type: 'error', text: error });
+                    return;
+                }
+                
+                setLoading(true);
+                setMessage({ type: '', text: '' });
+                
+                // محاكاة اتصال بالخادم
+                setTimeout(() => {
+                    const result = UserManager.login(formData.email, formData.password);
+                    
+                    if (result.success) {
+                        setMessage({ type: 'success', text: 'تم تسجيل الدخول بنجاح!' });
+                        setTimeout(() => {
+                            onSuccess(result.user);
+                            onClose();
+                            setFormData({
+                                name: '',
+                                email: '',
+                                password: '',
+                                confirmPassword: '',
+                                phone: '',
+                                farmSize: '',
+                                region: ''
+                            });
+                        }, 1000);
+                    } else {
+                        setMessage({ type: 'error', text: result.message });
+                    }
+                    
+                    setLoading(false);
+                }, 1000);
+            };
+            
+            const handleRegister = async () => {
+                const error = validateForm(false);
+                if (error) {
+                    setMessage({ type: 'error', text: error });
+                    return;
+                }
+                
+                setLoading(true);
+                setMessage({ type: '', text: '' });
+                
+                // محاكاة اتصال بالخادم
+                setTimeout(() => {
+                    const result = UserManager.register(formData);
+                    
+                    if (result.success) {
+                        setMessage({ type: 'success', text: 'تم إنشاء الحساب بنجاح!' });
+                        setTimeout(() => {
+                            onSuccess(result.user);
+                            onClose();
+                            setFormData({
+                                name: '',
+                                email: '',
+                                password: '',
+                                confirmPassword: '',
+                                phone: '',
+                                farmSize: '',
+                                region: ''
+                            });
+                        }, 1000);
+                    } else {
+                        setMessage({ type: 'error', text: result.message });
+                    }
+                    
+                    setLoading(false);
+                }, 1500);
+            };
+            
+            if (!isOpen) return null;
+            
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal-content" onClick={e => e.stopPropagation()}>
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-2xl font-bold text-white">
+                                <i className="fas fa-user-circle ml-2 text-green-500"></i>
+                                {activeTab === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}
+                            </h2>
+                            <button 
+                                onClick={onClose}
+                                className="text-gray-400 hover:text-white text-xl"
+                            >
+                                <i className="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <div className="form-tab">
+                            <button 
+                                className={`tab-btn ${activeTab === 'login' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('login')}
+                            >
+                                <i className="fas fa-sign-in-alt ml-2"></i>
+                                تسجيل الدخول
+                            </button>
+                            <button 
+                                className={`tab-btn ${activeTab === 'register' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('register')}
+                            >
+                                <i className="fas fa-user-plus ml-2"></i>
+                                إنشاء حساب
+                            </button>
+                        </div>
+                        
+                        {message.text && (
+                            <div className={`alert alert-${message.type} mb-4`}>
+                                <i className={`fas ${
+                                    message.type === 'success' ? 'fa-check-circle' : 
+                                    message.type === 'error' ? 'fa-exclamation-circle' : 
+                                    'fa-info-circle'
+                                } ml-2`}></i>
+                                {message.text}
+                            </div>
+                        )}
+                        
+                        <div className="space-y-4">
+                            {activeTab === 'register' && (
+                                <>
+                                    <div className="form-group">
+                                        <label className="form-label">الاسم الكامل</label>
+                                        <OptimizedInput
+                                            type="text"
+                                            name="name"
+                                            value={formData.name}
+                                            placeholder="أدخل اسمك الكامل"
+                                            onChange={handleInputChange}
+                                            icon="fas fa-user"
+                                            required
+                                        />
+                                    </div>
+                                    
+                                    <div className="form-group">
+                                        <label className="form-label">رقم الهاتف</label>
+                                        <OptimizedInput
+                                            type="tel"
+                                            name="phone"
+                                            value={formData.phone}
+                                            placeholder="أدخل رقم هاتفك"
+                                            onChange={handleInputChange}
+                                            icon="fas fa-phone"
+                                            required
+                                        />
+                                    </div>
+                                    
+                                    <div className="form-group">
+                                        <label className="form-label">حقل المزرعة (فدان)</label>
+                                        <OptimizedInput
+                                            type="number"
+                                            name="farmSize"
+                                            value={formData.farmSize}
+                                            placeholder="أدخل مساحة المزرعة"
+                                            onChange={handleInputChange}
+                                            icon="fas fa-map"
+                                            min="0"
+                                            step="0.1"
+                                            required
+                                        />
+                                    </div>
+                                    
+                                    <div className="form-group">
+                                        <label className="form-label">المنطقة</label>
+                                        <OptimizedSelect
+                                            name="region"
+                                            value={formData.region}
+                                            options={regions}
+                                            placeholder="اختر منطقتك"
+                                            onChange={handleInputChange}
+                                            required
+                                        />
+                                    </div>
+                                </>
+                            )}
+                            
+                            <div className="form-group">
+                                <label className="form-label">البريد الإلكتروني</label>
+                                <OptimizedInput
+                                    type="email"
+                                    name="email"
+                                    value={formData.email}
+                                    placeholder="أدخل بريدك الإلكتروني"
+                                    onChange={handleInputChange}
+                                    icon="fas fa-envelope"
+                                    required
+                                />
+                            </div>
+                            
+                            <div className="form-group">
+                                <label className="form-label">كلمة المرور</label>
+                                <OptimizedInput
+                                    type="password"
+                                    name="password"
+                                    value={formData.password}
+                                    placeholder="أدخل كلمة المرور"
+                                    onChange={handleInputChange}
+                                    icon="fas fa-lock"
+                                    required
+                                />
+                            </div>
+                            
+                            {activeTab === 'register' && (
+                                <div className="form-group">
+                                    <label className="form-label">تأكيد كلمة المرور</label>
+                                    <OptimizedInput
+                                        type="password"
+                                        name="confirmPassword"
+                                        value={formData.confirmPassword}
+                                        placeholder="أعد إدخال كلمة المرور"
+                                        onChange={handleInputChange}
+                                        icon="fas fa-lock"
+                                        required
+                                    />
+                                </div>
+                            )}
+                        </div>
+                        
+                        <div className="mt-8">
+                            <button
+                                onClick={activeTab === 'login' ? handleLogin : handleRegister}
+                                disabled={loading}
+                                className="btn-primary w-full py-3 text-lg"
+                            >
+                                {loading ? (
+                                    <>
+                                        <i className="fas fa-spinner fa-spin ml-2"></i>
+                                        جاري المعالجة...
+                                    </>
+                                ) : activeTab === 'login' ? (
+                                    <>
+                                        <i className="fas fa-sign-in-alt ml-2"></i>
+                                        تسجيل الدخول
+                                    </>
+                                ) : (
+                                    <>
+                                        <i className="fas fa-user-plus ml-2"></i>
+                                        إنشاء حساب
+                                    </>
+                                )}
+                            </button>
+                        </div>
+                        
+                        <div className="text-center mt-6 text-gray-400">
+                            {activeTab === 'login' ? (
+                                <p>
+                                    ليس لديك حساب؟ 
+                                    <button 
+                                        onClick={() => setActiveTab('register')}
+                                        className="text-green-400 hover:text-green-300 mr-1"
+                                    >
+                                        إنشاء حساب جديد
+                                    </button>
+                                </p>
+                            ) : (
+                                <p>
+                                    لديك حساب بالفعل؟ 
+                                    <button 
+                                        onClick={() => setActiveTab('login')}
+                                        className="text-green-400 hover:text-green-300 mr-1"
+                                    >
+                                        تسجيل الدخول
+                                    </button>
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // 👤 **مكون قائمة المستخدم**
+        const UserMenu = ({ user, onLogout, onProfile }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const menuRef = useRef(null);
+            
+            useEffect(() => {
+                const handleClickOutside = (event) => {
+                    if (menuRef.current && !menuRef.current.contains(event.target)) {
+                        setIsOpen(false);
+                    }
+                };
+                
+                document.addEventListener('mousedown', handleClickOutside);
+                return () => document.removeEventListener('mousedown', handleClickOutside);
+            }, []);
+            
+            const handleLogout = () => {
+                UserManager.logout();
+                onLogout();
+                setIsOpen(false);
+            };
+            
+            return (
+                <div className="user-menu relative" ref={menuRef}>
+                    <button 
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="flex items-center space-x-2 bg-gray-800/50 hover:bg-gray-700/50 px-4 py-2 rounded-lg transition-all duration-200"
+                    >
+                        <div className="w-8 h-8 bg-green-500/20 rounded-full flex items-center justify-center">
+                            <i className="fas fa-user text-green-500"></i>
+                        </div>
+                        <div className="text-right">
+                            <div className="font-medium text-sm">{user.name}</div>
+                            <div className="text-xs text-gray-400">{user.email}</div>
+                        </div>
+                        <i className={`fas fa-chevron-down text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}></i>
+                    </button>
+                    
+                    {isOpen && (
+                        <div className="user-dropdown">
+                            <div className="px-4 py-3 border-b border-gray-700">
+                                <div className="font-medium">{user.name}</div>
+                                <div className="text-sm text-gray-400">{user.email}</div>
+                            </div>
+                            
+                            <button 
+                                onClick={() => { onProfile(); setIsOpen(false); }}
+                                className="user-dropdown-item"
+                            >
+                                <i className="fas fa-user-circle ml-2"></i>
+                                الملف الشخصي
+                            </button>
+                            
+                            <button 
+                                onClick={handleLogout}
+                                className="user-dropdown-item text-red-400 hover:text-red-300"
+                            >
+                                <i className="fas fa-sign-out-alt ml-2"></i>
+                                تسجيل الخروج
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+        
+        // 🌤️ **مكون بطاقة الطقس**
+        const WeatherCard = ({ weather }) => {
+            const getWeatherIcon = (condition) => {
+                switch(condition) {
+                    case 'مشمس': return 'fas fa-sun text-yellow-500';
+                    case 'غائم': return 'fas fa-cloud text-gray-400';
+                    case 'ممطر': return 'fas fa-cloud-rain text-blue-500';
+                    case 'عاصف': return 'fas fa-wind text-green-500';
+                    case 'رعدي': return 'fas fa-bolt text-purple-500';
+                    default: return 'fas fa-cloud-sun text-gray-500';
+                }
+            };
+            
+            const getTempClass = (temp) => {
+                if (temp > 35) return 'temp-hot';
+                if (temp > 25) return 'temp-warm';
+                if (temp > 15) return 'temp-mild';
+                if (temp > 5) return 'temp-cool';
+                return 'temp-cold';
+            };
+            
+            const getWeatherClass = (condition) => {
+                switch(condition) {
+                    case 'مشمس': return 'weather-sunny';
+                    case 'غائم': return 'weather-cloudy';
+                    case 'ممطر': return 'weather-rainy';
+                    case 'عاصف': return 'weather-windy';
+                    case 'رعدي': return 'weather-stormy';
+                    default: return 'weather-cloudy';
+                }
+            };
+            
+            return (
+                <div className="bg-gray-800/50 p-4 rounded-lg border border-gray-700 hover:border-green-500/30 transition-all">
+                    <div className="flex justify-between items-center mb-3">
+                        <div className="flex items-center">
+                            <i className={`${getWeatherIcon(weather.condition)} text-2xl ml-2`}></i>
+                            <span className={`weather-indicator ${getWeatherClass(weather.condition)}`}>
+                                {weather.condition}
+                            </span>
+                        </div>
+                        <span className={`temperature-indicator ${getTempClass(weather.temperature)}`}>
+                            <i className="fas fa-thermometer-half ml-1"></i>
+                            {weather.temperature}°C
+                        </span>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div className="flex items-center">
+                            <i className="fas fa-tint text-blue-400 ml-2"></i>
+                            <span>الرطوبة: {weather.humidity}%</span>
+                        </div>
+                        <div className="flex items-center">
+                            <i className="fas fa-wind text-green-400 ml-2"></i>
+                            <span>الرياح: {weather.windSpeed} كم/س</span>
+                        </div>
+                        {weather.rainfall > 0 && (
+                            <div className="flex items-center">
+                                <i className="fas fa-cloud-rain text-blue-500 ml-2"></i>
+                                <span>أمطار: {weather.rainfall} ملم</span>
+                            </div>
+                        )}
+                    </div>
+                    
+                    <div className="mt-3 text-xs text-gray-400">
+                        <i className="fas fa-calendar ml-1"></i>
+                        {weather.date}
+                    </div>
+                </div>
+            );
+        };
+        
+        // 🌱 **مودال إنشاء سيناريو**
+        const CreateScenarioModal = ({ isOpen, onClose, onSuccess, editScenario = null }) => {
+            const [formData, setFormData] = useState({
+                name: editScenario?.name || '',
+                crop_type: editScenario?.crop_type || '',
+                land_area: editScenario?.land_area || '',
+                region: editScenario?.region || '',
+                soil_type: editScenario?.soil_type || 'طينية',
+                irrigation_type: editScenario?.irrigation_type || 'تنقيط',
+                start_date: editScenario?.start_date || '',
+                notes: editScenario?.notes || ''
+            });
+            
+            const [loading, setLoading] = useState(false);
+            const [message, setMessage] = useState({ type: '', text: '' });
+            
+            const crops = Object.keys(cropData);
+            const regions = ['القاهرة الكبرى', 'الإسكندرية', 'الدلتا', 'الصعيد', 'القناة', 'الوادي الجديد', 'سيناء'];
+            const soilTypes = ['طينية', 'رملية', 'سلتية', 'جيرية', 'ملحية'];
+            const irrigationTypes = ['تنقيط', 'رشاش', 'غمر', 'بالرش'];
+            
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: value
+                }));
+            };
+            
+            const calculateCostAndProfit = () => {
+                const area = parseFloat(formData.land_area) || 1;
+                const cropInfo = cropData[formData.crop_type] || cropData.قمح;
+                
+                // حساب التكاليف (لكل فدان)
+                const seedCost = 500;
+                const fertilizerCost = 1000;
+                const pesticideCost = 300;
+                const laborCost = 2000;
+                const irrigationCost = 800;
+                const otherCosts = 500;
+                
+                const totalCostPerFeddan = seedCost + fertilizerCost + pesticideCost + laborCost + irrigationCost + otherCosts;
+                const totalCost = totalCostPerFeddan * area;
+                
+                // حساب الربح المتوقع
+                const profitPerFeddan = cropInfo.profitPerFeddan;
+                const expectedProfit = (profitPerFeddan - totalCostPerFeddan) * area;
+                
+                // حساب المخاطر
+                const riskFactors = {
+                    قمح: 'منخفض',
+                    ذرة: 'متوسط',
+                    أرز: 'مرتفع',
+                    قطن: 'مرتفع',
+                    بنجر: 'منخفض',
+                    فول: 'منخفض جداً',
+                    خضروات: 'متوسط'
+                };
+                
+                return {
+                    total_cost: totalCost,
+                    expected_profit: expectedProfit,
+                    risk_level: riskFactors[formData.crop_type] || 'متوسط',
+                    cost_breakdown: {
+                        seed: seedCost * area,
+                        fertilizer: fertilizerCost * area,
+                        pesticide: pesticideCost * area,
+                        labor: laborCost * area,
+                        irrigation: irrigationCost * area,
+                        other: otherCosts * area
+                    }
+                };
+            };
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                
+                // التحقق من البيانات
+                if (!formData.name.trim()) {
+                    setMessage({ type: 'error', text: 'اسم السيناريو مطلوب' });
+                    return;
+                }
+                
+                if (!formData.crop_type) {
+                    setMessage({ type: 'error', text: 'نوع المحصول مطلوب' });
+                    return;
+                }
+                
+                if (!formData.land_area || parseFloat(formData.land_area) <= 0) {
+                    setMessage({ type: 'error', text: 'مساحة الأرض مطلوبة' });
+                    return;
+                }
+                
+                setLoading(true);
+                
+                setTimeout(() => {
+                    const calculations = calculateCostAndProfit();
+                    const user = UserManager.getCurrentUser();
+                    
+                    const scenarioData = {
+                        ...formData,
+                        ...calculations,
+                        userId: user.id,
+                        status: 'نشط',
+                        createdAt: editScenario ? editScenario.createdAt : new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
+                    };
+                    
+                    if (editScenario) {
+                        scenarioData.id = editScenario.id;
+                    }
+                    
+                    const savedScenario = ScenarioManager.saveScenario(scenarioData);
+                    
+                    setLoading(false);
+                    setMessage({ 
+                        type: 'success', 
+                        text: editScenario ? 'تم تحديث السيناريو بنجاح!' : 'تم إنشاء السيناريو بنجاح!' 
+                    });
+                    
+                    setTimeout(() => {
+                        onSuccess(savedScenario);
+                        onClose();
+                    }, 1000);
+                }, 1000);
+            };
+            
+            if (!isOpen) return null;
+            
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal-content" onClick={e => e.stopPropagation()}>
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-2xl font-bold text-white">
+                                <i className="fas fa-seedling ml-2 text-green-500"></i>
+                                {editScenario ? 'تعديل السيناريو' : 'إنشاء سيناريو جديد'}
+                            </h2>
+                            <button 
+                                onClick={onClose}
+                                className="text-gray-400 hover:text-white text-xl"
+                            >
+                                <i className="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        {message.text && (
+                            <div className={`alert alert-${message.type} mb-4`}>
+                                <i className={`fas ${
+                                    message.type === 'success' ? 'fa-check-circle' : 
+                                    message.type === 'error' ? 'fa-exclamation-circle' : 
+                                    'fa-info-circle'
+                                } ml-2`}></i>
+                                {message.text}
+                            </div>
+                        )}
+                        
+                        <form onSubmit={handleSubmit}>
+                            <div className="space-y-4">
+                                <div className="form-group">
+                                    <label className="form-label">اسم السيناريو</label>
+                                    <OptimizedInput
+                                        type="text"
+                                        name="name"
+                                        value={formData.name}
+                                        placeholder="أدخل اسم السيناريو"
+                                        onChange={handleInputChange}
+                                        icon="fas fa-file-signature"
+                                        required
+                                    />
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="form-group">
+                                        <label className="form-label">نوع المحصول</label>
+                                        <OptimizedSelect
+                                            name="crop_type"
+                                            value={formData.crop_type}
+                                            options={crops}
+                                            placeholder="اختر المحصول"
+                                            onChange={handleInputChange}
+                                            required
+                                        />
+                                    </div>
+                                    
+                                    <div className="form-group">
+                                        <label className="form-label">مساحة الأرض (فدان)</label>
+                                        <OptimizedInput
+                                            type="number"
+                                            name="land_area"
+                                            value={formData.land_area}
+                                            placeholder="أدخل المساحة"
+                                            onChange={handleInputChange}
+                                            icon="fas fa-ruler-combined"
+                                            min="0.1"
+                                            step="0.1"
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="form-group">
+                                        <label className="form-label">المنطقة</label>
+                                        <OptimizedSelect
+                                            name="region"
+                                            value={formData.region}
+                                            options={regions}
+                                            placeholder="اختر المنطقة"
+                                            onChange={handleInputChange}
+                                        />
+                                    </div>
+                                    
+                                    <div className="form-group">
+                                        <label className="form-label">نوع التربة</label>
+                                        <OptimizedSelect
+                                            name="soil_type"
+                                            value={formData.soil_type}
+                                            options={soilTypes}
+                                            placeholder="اختر نوع التربة"
+                                            onChange={handleInputChange}
+                                        />
+                                    </div>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="form-group">
+                                        <label className="form-label">نظام الري</label>
+                                        <OptimizedSelect
+                                            name="irrigation_type"
+                                            value={formData.irrigation_type}
+                                            options={irrigationTypes}
+                                            placeholder="اختر نظام الري"
+                                            onChange={handleInputChange}
+                                        />
+                                    </div>
+                                    
+                                    <div className="form-group">
+                                        <label className="form-label">تاريخ البدء</label>
+                                        <OptimizedInput
+                                            type="date"
+                                            name="start_date"
+                                            value={formData.start_date}
+                                            onChange={handleInputChange}
+                                            icon="fas fa-calendar"
+                                        />
+                                    </div>
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label className="form-label">ملاحظات إضافية</label>
+                                    <textarea
+                                        name="notes"
+                                        value={formData.notes}
+                                        onChange={handleInputChange}
+                                        className="form-input min-h-[100px]"
+                                        placeholder="أضف أي ملاحظات أو تفاصيل إضافية..."
+                                    ></textarea>
+                                </div>
+                                
+                                {formData.crop_type && (
+                                    <div className="mt-4 p-4 bg-gray-800/50 rounded-lg border border-gray-700">
+                                        <h3 className="font-bold text-white mb-2 flex items-center">
+                                            <i className="fas fa-chart-line ml-2 text-green-500"></i>
+                                            معلومات المحصول
+                                        </h3>
+                                        {cropData[formData.crop_type] && (
+                                            <div className="text-sm text-gray-300">
+                                                <p><strong>الوصف:</strong> {cropData[formData.crop_type].description}</p>
+                                                <p><strong>الموسم:</strong> {cropData[formData.crop_type].season}</p>
+                                                <p><strong>مدة النمو:</strong> {cropData[formData.crop_type].growthPeriod}</p>
+                                                <p><strong>احتياجات المياه:</strong> {cropData[formData.crop_type].waterNeeds}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                            
+                            <div className="mt-8 flex justify-end space-x-4">
+                                <button
+                                    type="button"
+                                    onClick={onClose}
+                                    className="btn-secondary"
+                                >
+                                    <i className="fas fa-times ml-2"></i>
+                                    إلغاء
+                                </button>
+                                
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="btn-primary"
+                                >
+                                    {loading ? (
+                                        <>
+                                            <i className="fas fa-spinner fa-spin ml-2"></i>
+                                            جاري الحفظ...
+                                        </>
+                                    ) : editScenario ? (
+                                        <>
+                                            <i className="fas fa-save ml-2"></i>
+                                            تحديث السيناريو
+                                        </>
+                                    ) : (
+                                        <>
+                                            <i className="fas fa-plus-circle ml-2"></i>
+                                            إنشاء السيناريو
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+        
+        // 📄 **مودال عرض تفاصيل السيناريو**
+        const ScenarioDetailsModal = ({ scenario, isOpen, onClose, onEdit, onDelete }) => {
+            const cropInfo = cropData[scenario?.crop_type] || {};
+            
+            if (!isOpen || !scenario) return null;
+            
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal-content crop-details-modal" onClick={e => e.stopPropagation()}>
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-2xl font-bold text-white">
+                                <i className="fas fa-seedling ml-2 text-green-500"></i>
+                                تفاصيل السيناريو: {scenario.name}
+                            </h2>
+                            <button 
+                                onClick={onClose}
+                                className="text-gray-400 hover:text-white text-xl"
+                            >
+                                <i className="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <div className="space-y-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="bg-gray-800/50 p-4 rounded-lg">
+                                    <h3 className="font-bold text-white mb-3 flex items-center">
+                                        <i className="fas fa-info-circle ml-2 text-blue-500"></i>
+                                        المعلومات الأساسية
+                                    </h3>
+                                    <div className="space-y-2 text-sm">
+                                        <p><strong>المحصول:</strong> {scenario.crop_type}</p>
+                                        <p><strong>المساحة:</strong> {scenario.land_area} فدان</p>
+                                        <p><strong>المنطقة:</strong> {scenario.region}</p>
+                                        <p><strong>نوع التربة:</strong> {scenario.soil_type}</p>
+                                        <p><strong>نظام الري:</strong> {scenario.irrigation_type}</p>
+                                        <p><strong>تاريخ الإنشاء:</strong> {new Date(scenario.createdAt).toLocaleDateString('ar-EG')}</p>
+                                        <p><strong>الحالة:</strong> <span className="text-green-400">{scenario.status}</span></p>
+                                    </div>
+                                </div>
+                                
+                                <div className="bg-gray-800/50 p-4 rounded-lg">
+                                    <h3 className="font-bold text-white mb-3 flex items-center">
+                                        <i className="fas fa-chart-bar ml-2 text-green-500"></i>
+                                        التحليل المالي
+                                    </h3>
+                                    <div className="space-y-2 text-sm">
+                                        <p><strong>التكلفة الإجمالية:</strong> <span className="text-yellow-400">{scenario.total_cost?.toLocaleString() || '0'} ج</span></p>
+                                        <p><strong>الربح المتوقع:</strong> <span className={scenario.expected_profit > 0 ? 'profit-positive' : 'profit-negative'}>
+                                            {scenario.expected_profit?.toLocaleString() || '0'} ج
+                                        </span></p>
+                                        <p><strong>مستوى المخاطرة:</strong> <span className={
+                                            scenario.risk_level === 'عالي' ? 'risk-high' :
+                                            scenario.risk_level === 'متوسط' ? 'risk-medium' : 'risk-low'
+                                        }>{scenario.risk_level}</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {Object.keys(cropInfo).length > 0 && (
+                                <div className="bg-gray-800/50 p-4 rounded-lg">
+                                    <h3 className="font-bold text-white mb-3 flex items-center">
+                                        <i className="fas fa-leaf ml-2 text-green-500"></i>
+                                        معلومات المحصول
+                                    </h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                        <div>
+                                            <p><strong>الوصف:</strong> {cropInfo.description}</p>
+                                            <p><strong>الموسم المناسب:</strong> {cropInfo.season}</p>
+                                            <p><strong>مدة النمو:</strong> {cropInfo.growthPeriod}</p>
+                                        </div>
+                                        <div>
+                                            <p><strong>احتياجات المياه:</strong> {cropInfo.waterNeeds}</p>
+                                            <p><strong>الربح المتوقع للفدان:</strong> {cropInfo.profitPerFeddan?.toLocaleString()} ج</p>
+                                            <p><strong>مستوى المخاطرة:</strong> {cropInfo.risk}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                            
+                            {scenario.notes && (
+                                <div className="bg-gray-800/50 p-4 rounded-lg">
+                                    <h3 className="font-bold text-white mb-3 flex items-center">
+                                        <i className="fas fa-sticky-note ml-2 text-yellow-500"></i>
+                                        الملاحظات
+                                    </h3>
+                                    <p className="text-sm text-gray-300">{scenario.notes}</p>
+                                </div>
+                            )}
+                            
+                            <div className="flex justify-between pt-4 border-t border-gray-700">
+                                <button
+                                    onClick={() => {
+                                        if (confirm('هل أنت متأكد من حذف هذا السيناريو؟')) {
+                                            onDelete(scenario.id);
+                                        }
+                                    }}
+                                    className="btn-danger"
+                                >
+                                    <i className="fas fa-trash ml-2"></i>
+                                    حذف السيناريو
+                                </button>
+                                
+                                <div className="flex space-x-3">
+                                    <button
+                                        onClick={onClose}
+                                        className="btn-secondary"
+                                    >
+                                        <i className="fas fa-times ml-2"></i>
+                                        إغلاق
+                                    </button>
+                                    
+                                    <button
+                                        onClick={() => {
+                                            onEdit(scenario);
+                                            onClose();
+                                        }}
+                                        className="btn-primary"
+                                    >
+                                        <i className="fas fa-edit ml-2"></i>
+                                        تعديل السيناريو
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // 🎯 **التطبيق الرئيسي المدمج**
+        function App() {
+            const [currentPage, setCurrentPage] = useState('home');
+            const [isAuthenticated, setIsAuthenticated] = useState(false);
+            const [user, setUser] = useState(null);
+            const [scenarios, setScenarios] = useState([]);
+            const [loading, setLoading] = useState(false);
+            const [message, setMessage] = useState({ type: '', text: '' });
+            const [showAuthModal, setShowAuthModal] = useState(false);
+            const [showCreateScenarioModal, setShowCreateScenarioModal] = useState(false);
+            const [selectedScenario, setSelectedScenario] = useState(null);
+            const [showScenarioDetails, setShowScenarioDetails] = useState(false);
+            const [editScenario, setEditScenario] = useState(null);
+            const [weatherData, setWeatherData] = useState(null);
+            const [weatherAnalysis, setWeatherAnalysis] = useState(null);
+            const [selectedCropForWeather, setSelectedCropForWeather] = useState('');
+            const [shouldAnimate, setShouldAnimate] = useState(true);
+            const [isScrolled, setIsScrolled] = useState(false);
+            
+            // تحميل بيانات المستخدم عند البدء
+            useEffect(() => {
+                const currentUser = UserManager.getCurrentUser();
+                if (currentUser) {
+                    setUser(currentUser);
+                    setIsAuthenticated(true);
+                    loadUserScenarios(currentUser.id);
+                }
+            }, []);
+            
+            // تحميل سيناريوهات المستخدم
+            const loadUserScenarios = (userId) => {
+                const userScenarios = ScenarioManager.getScenarios(userId);
+                setScenarios(userScenarios);
+            };
+            
+            // 🔄 **تتبع التمرير للرأس**
+            useEffect(() => {
+                const handleScroll = () => {
+                    setIsScrolled(window.scrollY > 20);
+                };
+                
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+            
+            // 🔄 **دالة تغيير الصفحة مع أنيميشن**
+            const navigateToPage = useCallback((page) => {
+                setShouldAnimate(false);
+                
+                setTimeout(() => {
+                    setCurrentPage(page);
+                    setShouldAnimate(true);
+                }, 50);
+            }, []);
+            
+            // 🔐 **معالجة تسجيل الدخول الناجح**
+            const handleAuthSuccess = (userData) => {
+                setUser(userData);
+                setIsAuthenticated(true);
+                loadUserScenarios(userData.id);
+                setMessage({ type: 'success', text: `مرحباً بك ${userData.name}!` });
+                
+                // إخفاء الرسالة بعد 3 ثواني
+                setTimeout(() => {
+                    setMessage({ type: '', text: '' });
+                }, 3000);
+            };
+            
+            // 🚪 **معالجة تسجيل الخروج**
+            const handleLogout = () => {
+                UserManager.logout();
+                setUser(null);
+                setIsAuthenticated(false);
+                setScenarios([]);
+                setMessage({ type: 'success', text: 'تم تسجيل الخروج بنجاح' });
+                navigateToPage('home');
+                
+                // إخفاء الرسالة بعد 3 ثواني
+                setTimeout(() => {
+                    setMessage({ type: '', text: '' });
+                }, 3000);
+            };
+            
+            // 👤 **فتح صفحة الملف الشخصي**
+            const handleProfile = () => {
+                navigateToPage('profile');
+            };
+            
+            // 🆕 **معالجة إنشاء/تحديث سيناريو**
+            const handleScenarioSuccess = (scenario) => {
+                loadUserScenarios(user.id);
+                setMessage({ 
+                    type: 'success', 
+                    text: scenario.id === editScenario?.id ? 'تم تحديث السيناريو بنجاح!' : 'تم إنشاء السيناريو بنجاح!' 
+                });
+                
+                setTimeout(() => {
+                    setMessage({ type: '', text: '' });
+                }, 3000);
+                
+                setEditScenario(null);
+            };
+            
+            // 🗑️ **معالجة حذف سيناريو**
+            const handleDeleteScenario = (scenarioId) => {
+                const success = ScenarioManager.deleteScenario(scenarioId);
+                if (success) {
+                    loadUserScenarios(user.id);
+                    setMessage({ type: 'success', text: 'تم حذف السيناريو بنجاح' });
+                    setShowScenarioDetails(false);
+                    setSelectedScenario(null);
+                    
+                    setTimeout(() => {
+                        setMessage({ type: '', text: '' });
+                    }, 3000);
+                }
+            };
+            
+            // 🌤️ **جلب بيانات الطقس**
+            const fetchWeatherData = (region = user?.region || 'القاهرة الكبرى') => {
+                setLoading(true);
+                
+                setTimeout(() => {
+                    const data = WeatherAnalyzer.getWeatherData(region);
+                    setWeatherData(data);
+                    setLoading(false);
+                    
+                    if (selectedCropForWeather) {
+                        const analysis = WeatherAnalyzer.analyzeCropWeather(selectedCropForWeather, data);
+                        setWeatherAnalysis(analysis);
+                    }
+                }, 1000);
+            };
+            
+            // 🌾 **تحليل الطقس لمحصول معين**
+            const analyzeWeatherForCrop = (cropType) => {
+                if (!weatherData) {
+                    fetchWeatherData();
+                }
+                
+                setSelectedCropForWeather(cropType);
+                const analysis = WeatherAnalyzer.analyzeCropWeather(cropType, weatherData || WeatherAnalyzer.getWeatherData(user?.region));
+                setWeatherAnalysis(analysis);
+            };
+            
+            // 📊 **مخطط درجات الحرارة**
+            const TemperatureChart = ({ forecast }) => {
+                if (!forecast || forecast.length === 0) return null;
+                
+                const maxTemp = Math.max(...forecast.map(f => f.temperature));
+                const chartHeight = 150;
+                
+                return (
+                    <div className="weather-chart">
+                        {forecast.map((day, index) => {
+                            const height = (day.temperature / maxTemp) * chartHeight;
+                            const left = (index * 50) + 20;
+                            
+                            return (
+                                <div key={index} style={{ left: `${left}px`, height: `${height}px` }} className="chart-bar">
+                                    <div className="absolute -top-6 left-0 right-0 text-center text-sm text-white">
+                                        {day.temperature}°C
+                                    </div>
+                                    <div className="chart-label">
+                                        {day.date.split('/')[0]}/{day.date.split('/')[1]}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                );
+            };
+            
+            // 🏠 **رأس متحرك**
+            const Header = React.memo(() => (
+                <header className={`py-4 px-6 header-gradient sticky top-0 z-50 transition-all duration-300 ${
+                    isScrolled ? 'bg-gray-900/95 shadow-lg' : ''
+                }`}>
+                    <div className="container mx-auto flex justify-between items-center">
+                        <div className="flex items-center space-x-2">
+                            <div className="app-logo cursor-pointer" onClick={() => navigateToPage('home')}>
+                                <i className="fas fa-seedling text-green-500 text-3xl"></i>
+                                <span className="app-logo-text">المنصة الذكية للزراعة</span>
+                                <span className="app-badge">نظام متكامل</span>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-center space-x-4">
+                            <div className="hidden md:flex space-x-2">
+                                <div 
+                                    className={`nav-link ${currentPage === 'home' ? 'active' : ''}`}
+                                    onClick={() => navigateToPage('home')}
+                                >
+                                    <i className="fas fa-home ml-2"></i>
+                                    الرئيسية
+                                </div>
+                                
+                                {isAuthenticated && (
+                                    <>
+                                        <div 
+                                            className={`nav-link ${currentPage === 'scenarios' ? 'active' : ''}`}
+                                            onClick={() => navigateToPage('scenarios')}
+                                        >
+                                            <i className="fas fa-seedling ml-2"></i>
+                                            سيناريوهاتي
+                                        </div>
+                                        <div 
+                                            className={`nav-link ${currentPage === 'weather' ? 'active' : ''}`}
+                                            onClick={() => navigateToPage('weather')}
+                                        >
+                                            <i className="fas fa-cloud-sun ml-2"></i>
+                                            التحليل الجوي
+                                        </div>
+                                        <div 
+                                            className={`nav-link ${currentPage === 'dashboard' ? 'active' : ''}`}
+                                            onClick={() => navigateToPage('dashboard')}
+                                        >
+                                            <i className="fas fa-chart-bar ml-2"></i>
+                                            لوحة التحكم
+                                        </div>
+                                    </>
+                                )}
+                                
+                                <div 
+                                    className={`nav-link ${currentPage === 'about' ? 'active' : ''}`}
+                                    onClick={() => navigateToPage('about')}
+                                >
+                                    <i className="fas fa-info-circle ml-2"></i>
+                                    عن المنصة
+                                </div>
+                            </div>
+                            
+                            <div className="text-white text-sm hidden md:block">
+                                <div className="flex items-center space-x-2">
+                                    <i className="fas fa-clock text-green-400"></i>
+                                    <span className="font-mono">{new Date().toLocaleTimeString('ar-EG')}</span>
+                                </div>
+                            </div>
+                            
+                            <div className="flex items-center space-x-4">
+                                {isAuthenticated ? (
+                                    <UserMenu 
+                                        user={user} 
+                                        onLogout={handleLogout}
+                                        onProfile={handleProfile}
+                                    />
+                                ) : (
+                                    <button
+                                        onClick={() => setShowAuthModal(true)}
+                                        className="btn-primary px-4 py-2"
+                                    >
+                                        <i className="fas fa-user ml-2"></i>
+                                        تسجيل الدخول
+                                    </button>
+                                )}
+                                
+                                {/* زر القائمة للموبايل */}
+                                <button className="md:hidden text-white text-xl">
+                                    <i className="fas fa-bars"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+            ));
+            
+            // 🏠 **الصفحة الرئيسية مع أنيميشن**
+            const HomePage = React.memo(() => (
+                <AnimatedPage animation="fade-in" delay={100}>
+                    <div className="container mx-auto px-4 py-8">
+                        <div className="max-w-6xl mx-auto">
+                            {message.text && (
+                                <div className={`alert alert-${message.type} mb-6 fade-in`}>
+                                    <i className={`fas ${
+                                        message.type === 'success' ? 'fa-check-circle' : 
+                                        message.type === 'error' ? 'fa-exclamation-circle' : 
+                                        'fa-info-circle'
+                                    } ml-2`}></i>
+                                    {message.text}
+                                </div>
+                            )}
+                            
+                            <div className="text-center mb-12 fade-in">
+                                <h1 className="text-4xl font-bold text-white mb-4 glow-text">
+                                    <i className="fas fa-satellite-dish text-green-500 ml-3"></i>
+                                    المنصة الذكية للزراعة المتكاملة
+                                </h1>
+                                <p className="text-gray-300 text-lg mb-8 max-w-2xl mx-auto leading-relaxed">
+                                    نظام متكامل يجمع بين التحليل المالي للمشاريع الزراعية والتحليل الجوي المتقدم.
+                                    خطط لمشاريعك، احسب التكاليف، وحلل الظروف الجوية لاتخاذ القرارات الصحيحة.
+                                </p>
+                            </div>
+                            
+                            {!isAuthenticated ? (
+                                <AnimatedCard delay={200}>
+                                    <h2 className="text-2xl font-bold text-white mb-6 text-center">
+                                        ابدأ رحلتك الزراعية الآن
+                                    </h2>
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 stagger-children">
+                                        <div className="text-center">
+                                            <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                                <i className="fas fa-user-plus text-green-500 text-2xl"></i>
+                                            </div>
+                                            <h3 className="font-bold text-white mb-2">أنشئ حساباً</h3>
+                                            <p className="text-gray-400 text-sm">سجل في ثوانٍ معدودة</p>
+                                        </div>
+                                        
+                                        <div className="text-center">
+                                            <div className="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                                <i className="fas fa-seedling text-blue-500 text-2xl"></i>
+                                            </div>
+                                            <h3 className="font-bold text-white mb-2">أنشئ سيناريو</h3>
+                                            <p className="text-gray-400 text-sm">خطط لمشروعك الزراعي</p>
+                                        </div>
+                                        
+                                        <div className="text-center">
+                                            <div className="w-16 h-16 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                                <i className="fas fa-cloud-sun text-purple-500 text-2xl"></i>
+                                            </div>
+                                            <h3 className="font-bold text-white mb-2">حلل الطقس</h3>
+                                            <p className="text-gray-400 text-sm">توقع الظروف الجوية</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="text-center">
+                                        <button
+                                            onClick={() => setShowAuthModal(true)}
+                                            className="btn-primary px-8 py-3 text-lg"
+                                        >
+                                            <i className="fas fa-user ml-2"></i>
+                                            ابدأ الآن - سجل الدخول
+                                        </button>
+                                    </div>
+                                </AnimatedCard>
+                            ) : (
+                                <>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 stagger-children">
+                                        <AnimatedCard delay={100} hover={true} onClick={() => setShowCreateScenarioModal(true)}>
+                                            <div className="text-center cursor-pointer">
+                                                <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                                    <i className="fas fa-plus-circle text-green-500 text-3xl"></i>
+                                                </div>
+                                                <h3 className="text-xl font-bold text-white mb-2">إنشاء سيناريو جديد</h3>
+                                                <p className="text-gray-400">ابدأ مشروع زراعي جديد</p>
+                                            </div>
+                                        </AnimatedCard>
+                                        
+                                        <AnimatedCard delay={200} hover={true} onClick={() => navigateToPage('weather')}>
+                                            <div className="text-center cursor-pointer">
+                                                <div className="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                                    <i className="fas fa-cloud-sun text-blue-500 text-3xl"></i>
+                                                </div>
+                                                <h3 className="text-xl font-bold text-white mb-2">التحليل الجوي</h3>
+                                                <p className="text-gray-400">تحليل الطقس للمحاصيل</p>
+                                            </div>
+                                        </AnimatedCard>
+                                        
+                                        <AnimatedCard delay={300} hover={true} onClick={() => navigateToPage('dashboard')}>
+                                            <div className="text-center cursor-pointer">
+                                                <div className="w-16 h-16 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                                    <i className="fas fa-chart-line text-purple-500 text-3xl"></i>
+                                                </div>
+                                                <h3 className="text-xl font-bold text-white mb-2">لوحة التحكم</h3>
+                                                <p className="text-gray-400">إحصائيات وتقارير متكاملة</p>
+                                            </div>
+                                        </AnimatedCard>
+                                    </div>
+                                    
+                                    {scenarios.length > 0 ? (
+                                        <AnimatedCard delay={400}>
+                                            <div className="flex justify-between items-center mb-4">
+                                                <h3 className="text-xl font-bold text-white">أحدث السيناريوهات</h3>
+                                                <button 
+                                                    onClick={() => navigateToPage('scenarios')}
+                                                    className="text-green-400 hover:text-green-300 text-sm"
+                                                >
+                                                    <i className="fas fa-list ml-1"></i>
+                                                    عرض الكل
+                                                </button>
+                                            </div>
+                                            <div className="overflow-x-auto">
+                                                <table className="w-full">
+                                                    <thead>
+                                                        <tr className="border-b border-gray-700">
+                                                            <th className="text-right py-3 text-gray-400">الاسم</th>
+                                                            <th className="text-right py-3 text-gray-400">المحصول</th>
+                                                            <th className="text-right py-3 text-gray-400">المساحة</th>
+                                                            <th className="text-right py-3 text-gray-400">الربح</th>
+                                                            <th className="text-right py-3 text-gray-400">المخاطر</th>
+                                                            <th className="text-right py-3 text-gray-400">الإجراءات</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {scenarios.slice(0, 5).map((scenario, index) => (
+                                                            <tr 
+                                                                key={scenario.id} 
+                                                                className="border-b border-gray-800 hover:bg-gray-800/50 transition-colors"
+                                                                style={{
+                                                                    animation: `fadeIn 0.5s ease forwards`,
+                                                                    animationDelay: `${index * 0.1}s`,
+                                                                    opacity: 0
+                                                                }}
+                                                            >
+                                                                <td className="py-3 text-white">{scenario.name}</td>
+                                                                <td className="py-3 text-gray-300">{scenario.crop_type}</td>
+                                                                <td className="py-3 text-gray-300">{scenario.land_area} فدان</td>
+                                                                <td className="py-3">
+                                                                    <span className={scenario.expected_profit > 0 ? 'profit-positive' : 'profit-negative'}>
+                                                                        {scenario.expected_profit ? scenario.expected_profit.toLocaleString() + ' ج' : '-'}
+                                                                    </span>
+                                                                </td>
+                                                                <td className="py-3">
+                                                                    <span className={
+                                                                        scenario.risk_level === 'عالي' ? 'risk-high' :
+                                                                        scenario.risk_level === 'متوسط' ? 'risk-medium' : 'risk-low'
+                                                                    }>
+                                                                        {scenario.risk_level || 'غير محلل'}
+                                                                    </span>
+                                                                </td>
+                                                                <td className="py-3">
+                                                                    <div className="scenario-actions">
+                                                                        <button 
+                                                                            className="action-btn action-view"
+                                                                            onClick={() => {
+                                                                                setSelectedScenario(scenario);
+                                                                                setShowScenarioDetails(true);
+                                                                            }}
+                                                                        >
+                                                                            <i className="fas fa-eye"></i>
+                                                                        </button>
+                                                                        <button 
+                                                                            className="action-btn action-edit"
+                                                                            onClick={() => {
+                                                                                setEditScenario(scenario);
+                                                                                setShowCreateScenarioModal(true);
+                                                                            }}
+                                                                        >
+                                                                            <i className="fas fa-edit"></i>
+                                                                        </button>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </AnimatedCard>
+                                    ) : (
+                                        <AnimatedCard delay={400}>
+                                            <div className="text-center py-8">
+                                                <i className="fas fa-seedling text-5xl text-gray-500 mb-4"></i>
+                                                <h3 className="text-xl font-bold text-white mb-2">لا توجد سيناريوهات</h3>
+                                                <p className="text-gray-400 mb-4">ابدأ بإنشاء سيناريو زراعي جديد</p>
+                                                <button 
+                                                    className="btn-primary"
+                                                    onClick={() => setShowCreateScenarioModal(true)}
+                                                >
+                                                    <i className="fas fa-plus ml-2"></i>
+                                                    إنشاء أول سيناريو
+                                                </button>
+                                            </div>
+                                        </AnimatedCard>
+                                    )}
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </AnimatedPage>
+            ));
+            
+            // 📋 **صفحة السيناريوهات**
+            const ScenariosPage = React.memo(() => (
+                <AnimatedPage animation="fade-in" delay={100}>
+                    <div className="container mx-auto px-4 py-8">
+                        <div className="max-w-6xl mx-auto">
+                            <div className="flex justify-between items-center mb-8">
+                                <div>
+                                    <h1 className="text-3xl font-bold text-white mb-2">
+                                        <i className="fas fa-seedling ml-2 text-green-500"></i>
+                                        سيناريوهاتي الزراعية
+                                    </h1>
+                                    <p className="text-gray-400">إدارة جميع مشاريعك الزراعية في مكان واحد</p>
+                                </div>
+                                
+                                <button
+                                    onClick={() => setShowCreateScenarioModal(true)}
+                                    className="btn-primary"
+                                >
+                                    <i className="fas fa-plus ml-2"></i>
+                                    إنشاء سيناريو جديد
+                                </button>
+                            </div>
+                            
+                            {message.text && (
+                                <div className={`alert alert-${message.type} mb-6`}>
+                                    <i className={`fas ${
+                                        message.type === 'success' ? 'fa-check-circle' : 
+                                        message.type === 'error' ? 'fa-exclamation-circle' : 
+                                        'fa-info-circle'
+                                    } ml-2`}></i>
+                                    {message.text}
+                                </div>
+                            )}
+                            
+                            {scenarios.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {scenarios.map((scenario, index) => (
+                                        <AnimatedCard key={scenario.id} delay={index * 100}>
+                                            <div className="h-full flex flex-col">
+                                                <div className="flex justify-between items-start mb-4">
+                                                    <div>
+                                                        <h3 className="text-lg font-bold text-white">{scenario.name}</h3>
+                                                        <div className="flex items-center mt-1">
+                                                            <i className="fas fa-leaf text-green-500 text-sm ml-1"></i>
+                                                            <span className="text-sm text-gray-300">{scenario.crop_type}</span>
+                                                        </div>
+                                                    </div>
+                                                    <span className={`px-2 py-1 rounded text-xs ${
+                                                        scenario.risk_level === 'عالي' ? 'bg-red-500/20 text-red-300' :
+                                                        scenario.risk_level === 'متوسط' ? 'bg-yellow-500/20 text-yellow-300' :
+                                                        'bg-green-500/20 text-green-300'
+                                                    }`}>
+                                                        {scenario.risk_level}
+                                                    </span>
+                                                </div>
+                                                
+                                                <div className="space-y-2 mb-4 flex-1">
+                                                    <div className="flex justify-between text-sm">
+                                                        <span className="text-gray-400">المساحة:</span>
+                                                        <span className="text-white">{scenario.land_area} فدان</span>
+                                                    </div>
+                                                    <div className="flex justify-between text-sm">
+                                                        <span className="text-gray-400">المنطقة:</span>
+                                                        <span className="text-white">{scenario.region}</span>
+                                                    </div>
+                                                    <div className="flex justify-between text-sm">
+                                                        <span className="text-gray-400">التكلفة:</span>
+                                                        <span className="text-yellow-400">{scenario.total_cost?.toLocaleString() || '0'} ج</span>
+                                                    </div>
+                                                    <div className="flex justify-between text-sm">
+                                                        <span className="text-gray-400">الربح المتوقع:</span>
+                                                        <span className={scenario.expected_profit > 0 ? 'profit-positive' : 'profit-negative'}>
+                                                            {scenario.expected_profit?.toLocaleString() || '0'} ج
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div className="pt-4 border-t border-gray-700 flex justify-between">
+                                                    <button
+                                                        onClick={() => {
+                                                            setSelectedScenario(scenario);
+                                                            setShowScenarioDetails(true);
+                                                        }}
+                                                        className="text-blue-400 hover:text-blue-300 text-sm"
+                                                    >
+                                                        <i className="fas fa-eye ml-1"></i>
+                                                        عرض التفاصيل
+                                                    </button>
+                                                    
+                                                    <div className="flex space-x-2">
+                                                        <button
+                                                            onClick={() => {
+                                                                setEditScenario(scenario);
+                                                                setShowCreateScenarioModal(true);
+                                                            }}
+                                                            className="text-green-400 hover:text-green-300 text-sm"
+                                                        >
+                                                            <i className="fas fa-edit"></i>
+                                                        </button>
+                                                        <button
+                                                            onClick={() => {
+                                                                if (confirm('هل أنت متأكد من حذف هذا السيناريو؟')) {
+                                                                    handleDeleteScenario(scenario.id);
+                                                                }
+                                                            }}
+                                                            className="text-red-400 hover:text-red-300 text-sm"
+                                                        >
+                                                            <i className="fas fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </AnimatedCard>
+                                    ))}
+                                </div>
+                            ) : (
+                                <AnimatedCard>
+                                    <div className="text-center py-12">
+                                        <i className="fas fa-seedling text-6xl text-gray-500 mb-4"></i>
+                                        <h3 className="text-xl font-bold text-white mb-2">لا توجد سيناريوهات</h3>
+                                        <p className="text-gray-400 mb-6">ابدأ بإنشاء أول سيناريو زراعي لك</p>
+                                        <button
+                                            onClick={() => setShowCreateScenarioModal(true)}
+                                            className="btn-primary px-6"
+                                        >
+                                            <i className="fas fa-plus ml-2"></i>
+                                            إنشاء أول سيناريو
+                                        </button>
+                                    </div>
+                                </AnimatedCard>
+                            )}
+                        </div>
+                    </div>
+                </AnimatedPage>
+            ));
+            
+            // 🌤️ **صفحة التحليل الجوي**
+            const WeatherAnalysisPage = React.memo(() => {
+                // جلب بيانات الطقس عند فتح الصفحة
+                useEffect(() => {
+                    if (!weatherData) {
+                        fetchWeatherData();
+                    }
+                }, []);
+                
+                return (
+                    <AnimatedPage animation="slide-up" delay={100}>
+                        <div className="container mx-auto px-4 py-8">
+                            <div className="max-w-6xl mx-auto">
+                                <div className="card p-8 mb-8 card-glow">
+                                    <div className="text-center mb-10 fade-in">
+                                        <h1 className="text-4xl font-bold text-white mb-4 glow-text">
+                                            <i className="fas fa-cloud-sun ml-3 text-blue-500"></i>
+                                            التحليل الجوي المتقدم
+                                        </h1>
+                                        <p className="text-gray-300 text-lg">تحليل الظروف الجوية وتأثيرها على المحاصيل الزراعية</p>
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                        {/* بيانات الطقس الحالية */}
+                                        <div className="lg:col-span-2">
+                                            <div className="flex justify-between items-center mb-6">
+                                                <h2 className="text-xl font-bold text-white">
+                                                    <i className="fas fa-map-marker-alt ml-2 text-green-500"></i>
+                                                    بيانات الطقس - {weatherData?.region || user?.region || 'القاهرة الكبرى'}
+                                                </h2>
+                                                <div className="text-sm text-gray-400">
+                                                    <i className="fas fa-sync-alt ml-1"></i>
+                                                    آخر تحديث: {weatherData?.lastUpdated || 'جاري التحديث...'}
+                                                </div>
+                                            </div>
+                                            
+                                            {loading ? (
+                                                <div className="text-center py-12">
+                                                    <div className="loading-spinner mx-auto mb-4"></div>
+                                                    <p className="text-gray-400">جاري تحميل بيانات الطقس...</p>
+                                                </div>
+                                            ) : weatherData ? (
+                                                <>
+                                                    {/* الطقس الحالي */}
+                                                    <AnimatedCard delay={100} className="mb-6">
+                                                        <div className="flex justify-between items-center">
+                                                            <div className="flex items-center">
+                                                                <i className={`fas fa-sun text-4xl text-yellow-500 ml-3`}></i>
+                                                                <div>
+                                                                    <div className="text-2xl font-bold text-white">{weatherData.current.temperature}°C</div>
+                                                                    <div className="text-gray-300">{weatherData.current.condition}</div>
+                                                                </div>
+                                                            </div>
+                                                            <div className="text-right">
+                                                                <div className="text-sm text-gray-400">الرطوبة: {weatherData.current.humidity}%</div>
+                                                                <div className="text-sm text-gray-400">الرياح: {weatherData.current.windSpeed} كم/س</div>
+                                                                <div className="text-sm text-gray-400">الضغط: {weatherData.current.pressure} hPa</div>
+                                                            </div>
+                                                        </div>
+                                                    </AnimatedCard>
+                                                    
+                                                    {/* توقعات الأسبوع */}
+                                                    <div className="mb-6">
+                                                        <h3 className="text-lg font-bold text-white mb-4">
+                                                            <i className="fas fa-calendar-alt ml-2 text-blue-500"></i>
+                                                            توقعات الأسبوع
+                                                        </h3>
+                                                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3">
+                                                            {weatherData.forecast.map((day, index) => (
+                                                                <WeatherCard key={index} weather={day} />
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    {/* مخطط درجات الحرارة */}
+                                                    <div className="mb-6">
+                                                        <h3 className="text-lg font-bold text-white mb-4">
+                                                            <i className="fas fa-chart-line ml-2 text-green-500"></i>
+                                                            تطور درجات الحرارة
+                                                        </h3>
+                                                        <TemperatureChart forecast={weatherData.forecast} />
+                                                    </div>
+                                                </>
+                                            ) : (
+                                                <div className="text-center py-12">
+                                                    <i className="fas fa-cloud text-5xl text-gray-500 mb-4"></i>
+                                                    <p className="text-gray-400">لا توجد بيانات طقس متاحة</p>
+                                                </div>
+                                            )}
+                                        </div>
+                                        
+                                        {/* تحليل الطقس للمحاصيل */}
+                                        <div>
+                                            <h2 className="text-xl font-bold text-white mb-6">
+                                                <i className="fas fa-seedling ml-2 text-green-500"></i>
+                                                تحليل الطقس للمحاصيل
+                                            </h2>
+                                            
+                                            <div className="mb-6">
+                                                <label className="form-label mb-2">اختر المحصول للتحليل</label>
+                                                <OptimizedSelect
+                                                    value={selectedCropForWeather}
+                                                    options={Object.keys(cropData)}
+                                                    placeholder="اختر المحصول"
+                                                    onChange={(e) => setSelectedCropForWeather(e.target.value)}
+                                                />
+                                                
+                                                {selectedCropForWeather && (
+                                                    <button
+                                                        onClick={() => analyzeWeatherForCrop(selectedCropForWeather)}
+                                                        className="btn-primary w-full mt-4"
+                                                    >
+                                                        <i className="fas fa-search ml-2"></i>
+                                                        تحليل الطقس للمحصول
+                                                    </button>
+                                                )}
+                                            </div>
+                                            
+                                            {weatherAnalysis && (
+                                                <AnimatedCard delay={200}>
+                                                    <div className="space-y-4">
+                                                        <div className="text-center">
+                                                            <div className={`text-3xl font-bold ${
+                                                                weatherAnalysis.score >= 70 ? 'text-green-400' :
+                                                                weatherAnalysis.score >= 50 ? 'text-yellow-400' :
+                                                                'text-red-400'
+                                                            }`}>
+                                                                {weatherAnalysis.score}%
+                                                            </div>
+                                                            <div className="text-sm text-gray-400">نسبة التوافق مع المحصول</div>
+                                                        </div>
+                                                        
+                                                        <div className="text-center">
+                                                            <div className={`text-lg font-bold ${
+                                                                weatherAnalysis.riskLevel === 'منخفض' ? 'text-green-400' :
+                                                                weatherAnalysis.riskLevel === 'متوسط' ? 'text-yellow-400' :
+                                                                'text-red-400'
+                                                            }`}>
+                                                                {weatherAnalysis.riskLevel}
+                                                            </div>
+                                                            <div className="text-sm text-gray-400">مستوى المخاطرة</div>
+                                                        </div>
+                                                        
+                                                        {weatherAnalysis.recommendations.length > 0 && (
+                                                            <div>
+                                                                <h4 className="font-bold text-white mb-2 flex items-center">
+                                                                    <i className="fas fa-lightbulb ml-2 text-yellow-500"></i>
+                                                                    التوصيات
+                                                                </h4>
+                                                                <ul className="space-y-1 text-sm text-gray-300">
+                                                                    {weatherAnalysis.recommendations.map((rec, idx) => (
+                                                                        <li key={idx}>• {rec}</li>
+                                                                    ))}
+                                                                </ul>
+                                                            </div>
+                                                        )}
+                                                        
+                                                        {weatherAnalysis.warnings.length > 0 && (
+                                                            <div>
+                                                                <h4 className="font-bold text-white mb-2 flex items-center">
+                                                                    <i className="fas fa-exclamation-triangle ml-2 text-red-500"></i>
+                                                                    تحذيرات
+                                                                </h4>
+                                                                <ul className="space-y-1 text-sm text-red-300">
+                                                                    {weatherAnalysis.warnings.map((warning, idx) => (
+                                                                        <li key={idx}>• {warning}</li>
+                                                                    ))}
+                                                                </ul>
+                                                            </div>
+                                                        )}
+                                                        
+                                                        <div className="text-xs text-gray-500 text-center">
+                                                            تاريخ التحليل: {weatherAnalysis.analysisDate}
+                                                        </div>
+                                                    </div>
+                                                </AnimatedCard>
+                                            )}
+                                            
+                                            {/* معلومات الموسم */}
+                                            {weatherData && (
+                                                <AnimatedCard delay={300} className="mt-6">
+                                                    <h3 className="font-bold text-white mb-3 flex items-center">
+                                                        <i className="fas fa-calendar ml-2 text-purple-500"></i>
+                                                        معلومات الموسم
+                                                    </h3>
+                                                    <div className="space-y-2 text-sm">
+                                                        <div className="flex justify-between">
+                                                            <span className="text-gray-400">الموسم الحالي:</span>
+                                                            <span className="text-white">{weatherData.season}</span>
+                                                        </div>
+                                                        <div className="flex justify-between">
+                                                            <span className="text-gray-400">المنطقة:</span>
+                                                            <span className="text-white">{weatherData.region}</span>
+                                                        </div>
+                                                    </div>
+                                                </AnimatedCard>
+                                            )}
+                                        </div>
+                                    </div>
+                                    
+                                    {/* زر تحديث البيانات */}
+                                    <div className="mt-8 text-center">
+                                        <button
+                                            onClick={() => fetchWeatherData()}
+                                            disabled={loading}
+                                            className="btn-secondary"
+                                        >
+                                            {loading ? (
+                                                <>
+                                                    <i className="fas fa-spinner fa-spin ml-2"></i>
+                                                    جاري التحديث...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <i className="fas fa-sync-alt ml-2"></i>
+                                                    تحديث بيانات الطقس
+                                                </>
+                                            )}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </AnimatedPage>
+                );
+            });
+            
+            // 👤 **صفحة الملف الشخصي**
+            const ProfilePage = React.memo(() => {
+                const [profileData, setProfileData] = useState({
+                    name: user?.name || '',
+                    email: user?.email || '',
+                    phone: user?.phone || '',
+                    farmSize: user?.farmSize || '',
+                    region: user?.region || ''
+                });
+                const [isEditing, setIsEditing] = useState(false);
+                const [profileLoading, setProfileLoading] = useState(false);
+                const [profileMessage, setProfileMessage] = useState({ type: '', text: '' });
+                
+                const regions = [
+                    'القاهرة الكبرى',
+                    'الإسكندرية',
+                    'الدلتا',
+                    'الصعيد',
+                    'القناة',
+                    'الوادي الجديد',
+                    'سيناء'
+                ];
+                
+                const handleInputChange = (e) => {
+                    const { name, value } = e.target;
+                    setProfileData(prev => ({
+                        ...prev,
+                        [name]: value
+                    }));
+                };
+                
+                const handleSaveProfile = () => {
+                    if (!profileData.name.trim()) {
+                        setProfileMessage({ type: 'error', text: 'الاسم مطلوب' });
+                        return;
+                    }
+                    
+                    if (!profileData.phone.trim()) {
+                        setProfileMessage({ type: 'error', text: 'رقم الهاتف مطلوب' });
+                        return;
+                    }
+                    
+                    setProfileLoading(true);
+                    
+                    setTimeout(() => {
+                        const result = UserManager.updateUser(user.id, profileData);
+                        
+                        if (result.success) {
+                            setUser(result.user);
+                            setProfileMessage({ type: 'success', text: 'تم تحديث الملف الشخصي بنجاح' });
+                            setIsEditing(false);
+                        } else {
+                            setProfileMessage({ type: 'error', text: result.message });
+                        }
+                        
+                        setProfileLoading(false);
+                        
+                        // إخفاء الرسالة بعد 3 ثواني
+                        setTimeout(() => {
+                            setProfileMessage({ type: '', text: '' });
+                        }, 3000);
+                    }, 1000);
+                };
+                
+                return (
+                    <AnimatedPage animation="slide-up" delay={100}>
+                        <div className="container mx-auto px-4 py-8">
+                            <div className="max-w-4xl mx-auto">
+                                <div className="card p-8 card-glow">
+                                    <div className="flex justify-between items-center mb-8">
+                                        <div>
+                                            <h1 className="text-3xl font-bold text-white mb-2">
+                                                <i className="fas fa-user-circle ml-2 text-green-500"></i>
+                                                الملف الشخصي
+                                            </h1>
+                                            <p className="text-gray-400">إدارة معلومات حسابك</p>
+                                        </div>
+                                        
+                                        <button
+                                            onClick={() => setIsEditing(!isEditing)}
+                                            className="btn-secondary"
+                                        >
+                                            {isEditing ? (
+                                                <>
+                                                    <i className="fas fa-times ml-2"></i>
+                                                    إلغاء
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <i className="fas fa-edit ml-2"></i>
+                                                    تعديل
+                                                </>
+                                            )}
+                                        </button>
+                                    </div>
+                                    
+                                    {profileMessage.text && (
+                                        <div className={`alert alert-${profileMessage.type} mb-6`}>
+                                            <i className={`fas ${
+                                                profileMessage.type === 'success' ? 'fa-check-circle' : 
+                                                'fa-exclamation-circle'
+                                            } ml-2`}></i>
+                                            {profileMessage.text}
+                                        </div>
+                                    )}
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                                        <div className="form-group">
+                                            <label className="form-label">الاسم الكامل</label>
+                                            <OptimizedInput
+                                                type="text"
+                                                name="name"
+                                                value={profileData.name}
+                                                onChange={handleInputChange}
+                                                disabled={!isEditing}
+                                                icon="fas fa-user"
+                                            />
+                                        </div>
+                                        
+                                        <div className="form-group">
+                                            <label className="form-label">البريد الإلكتروني</label>
+                                            <OptimizedInput
+                                                type="email"
+                                                name="email"
+                                                value={profileData.email}
+                                                disabled={true}
+                                                icon="fas fa-envelope"
+                                            />
+                                            <p className="text-gray-500 text-sm mt-1">لا يمكن تغيير البريد الإلكتروني</p>
+                                        </div>
+                                        
+                                        <div className="form-group">
+                                            <label className="form-label">رقم الهاتف</label>
+                                            <OptimizedInput
+                                                type="tel"
+                                                name="phone"
+                                                value={profileData.phone}
+                                                onChange={handleInputChange}
+                                                disabled={!isEditing}
+                                                icon="fas fa-phone"
+                                            />
+                                        </div>
+                                        
+                                        <div className="form-group">
+                                            <label className="form-label">حقل المزرعة (فدان)</label>
+                                            <OptimizedInput
+                                                type="number"
+                                                name="farmSize"
+                                                value={profileData.farmSize}
+                                                onChange={handleInputChange}
+                                                disabled={!isEditing}
+                                                icon="fas fa-map"
+                                                min="0"
+                                                step="0.1"
+                                            />
+                                        </div>
+                                        
+                                        <div className="form-group md:col-span-2">
+                                            <label className="form-label">المنطقة</label>
+                                            <OptimizedSelect
+                                                name="region"
+                                                value={profileData.region}
+                                                options={regions}
+                                                onChange={handleInputChange}
+                                                disabled={!isEditing}
+                                            />
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="mb-8">
+                                        <h3 className="text-xl font-bold text-white mb-4">إحصائيات الحساب</h3>
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            <div className="stat-card">
+                                                <div className="stat-value">{scenarios.length}</div>
+                                                <div className="stat-label">السيناريوهات</div>
+                                            </div>
+                                            
+                                            <div className="stat-card">
+                                                <div className="stat-value">
+                                                    {new Date(user?.createdAt).toLocaleDateString('ar-EG')}
+                                                </div>
+                                                <div className="stat-label">تاريخ التسجيل</div>
+                                            </div>
+                                            
+                                            <div className="stat-card">
+                                                <div className="stat-value">مزارع</div>
+                                                <div className="stat-label">نوع الحساب</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    {isEditing && (
+                                        <div className="flex justify-end space-x-4">
+                                            <button
+                                                onClick={() => setIsEditing(false)}
+                                                className="btn-secondary"
+                                            >
+                                                <i className="fas fa-times ml-2"></i>
+                                                إلغاء
+                                            </button>
+                                            
+                                            <button
+                                                onClick={handleSaveProfile}
+                                                disabled={profileLoading}
+                                                className="btn-primary"
+                                            >
+                                                {profileLoading ? (
+                                                    <>
+                                                        <i className="fas fa-spinner fa-spin ml-2"></i>
+                                                        جاري الحفظ...
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <i className="fas fa-save ml-2"></i>
+                                                        حفظ التغييرات
+                                                    </>
+                                                )}
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </AnimatedPage>
+                );
+            });
+            
+            // 📊 **لوحة التحكم**
+            const DashboardPage = React.memo(() => (
+                <AnimatedPage animation="fade-in" delay={50}>
+                    <div className="container mx-auto px-4 py-8">
+                        <div className="max-w-6xl mx-auto">
+                            <div className="card p-8 mb-8 card-glow">
+                                <div className="text-center mb-10 fade-in">
+                                    <h1 className="text-4xl font-bold text-white mb-4 glow-text">
+                                        <i className="fas fa-chart-bar ml-3 text-green-500"></i>
+                                        لوحة التحكم المتكاملة
+                                    </h1>
+                                    <p className="text-gray-300 text-lg">نظرة شاملة على الأنشطة الزراعية والظروف الجوية</p>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                                    <AnimatedStatCard 
+                                        icon="fas fa-seedling" 
+                                        value={scenarios.length} 
+                                        label="إجمالي السيناريوهات"
+                                        color="green"
+                                        delay={100}
+                                    />
+                                    
+                                    <AnimatedStatCard 
+                                        icon="fas fa-money-bill-wave" 
+                                        value={scenarios.reduce((sum, s) => sum + (s.total_cost || 0), 0)} 
+                                        label="إجمالي الاستثمار"
+                                        color="blue"
+                                        delay={200}
+                                    />
+                                    
+                                    <AnimatedStatCard 
+                                        icon="fas fa-tint" 
+                                        value={75} 
+                                        label="مستوى النيل"
+                                        color="purple"
+                                        delay={300}
+                                    />
+                                    
+                                    <AnimatedStatCard 
+                                        icon="fas fa-cloud-rain" 
+                                        value={12} 
+                                        label="احتمالية الأمطار"
+                                        color="yellow"
+                                        delay={400}
+                                    />
+                                </div>
+                                
+                                {/* مخططات وإحصائيات إضافية */}
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                    <AnimatedCard delay={500}>
+                                        <h3 className="text-lg font-bold text-white mb-4">
+                                            <i className="fas fa-chart-pie ml-2 text-blue-500"></i>
+                                            توزيع المحاصيل
+                                        </h3>
+                                        <div className="space-y-3">
+                                            {Object.keys(cropData).map((crop, idx) => {
+                                                const cropCount = scenarios.filter(s => s.crop_type === crop).length;
+                                                if (cropCount === 0) return null;
+                                                
+                                                const percentage = (cropCount / scenarios.length) * 100;
+                                                
+                                                return (
+                                                    <div key={crop} className="space-y-1">
+                                                        <div className="flex justify-between text-sm">
+                                                            <span className="text-gray-300">{crop}</span>
+                                                            <span className="text-white">{cropCount} ({percentage.toFixed(1)}%)</span>
+                                                        </div>
+                                                        <div className="progress-bar">
+                                                            <div 
+                                                                className="progress-fill" 
+                                                                style={{ width: `${percentage}%` }}
+                                                            ></div>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </AnimatedCard>
+                                    
+                                    <AnimatedCard delay={600}>
+                                        <h3 className="text-lg font-bold text-white mb-4">
+                                            <i className="fas fa-exclamation-triangle ml-2 text-red-500"></i>
+                                            تحليل المخاطر
+                                        </h3>
+                                        <div className="space-y-4">
+                                            <div>
+                                                <div className="flex justify-between text-sm mb-1">
+                                                    <span className="text-gray-300">سيناريوهات منخفضة المخاطرة</span>
+                                                    <span className="text-green-400">
+                                                        {scenarios.filter(s => s.risk_level === 'منخفض').length}
+                                                    </span>
+                                                </div>
+                                                <div className="progress-bar">
+                                                    <div 
+                                                        className="progress-fill bg-green-500" 
+                                                        style={{ 
+                                                            width: `${(scenarios.filter(s => s.risk_level === 'منخفض').length / scenarios.length) * 100}%` 
+                                                        }}
+                                                    ></div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div>
+                                                <div className="flex justify-between text-sm mb-1">
+                                                    <span className="text-gray-300">سيناريوهات متوسطة المخاطرة</span>
+                                                    <span className="text-yellow-400">
+                                                        {scenarios.filter(s => s.risk_level === 'متوسط').length}
+                                                    </span>
+                                                </div>
+                                                <div className="progress-bar">
+                                                    <div 
+                                                        className="progress-fill bg-yellow-500" 
+                                                        style={{ 
+                                                            width: `${(scenarios.filter(s => s.risk_level === 'متوسط').length / scenarios.length) * 100}%` 
+                                                        }}
+                                                    ></div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div>
+                                                <div className="flex justify-between text-sm mb-1">
+                                                    <span className="text-gray-300">سيناريوهات عالية المخاطرة</span>
+                                                    <span className="text-red-400">
+                                                        {scenarios.filter(s => s.risk_level === 'عالي').length}
+                                                    </span>
+                                                </div>
+                                                <div className="progress-bar">
+                                                    <div 
+                                                        className="progress-fill bg-red-500" 
+                                                        style={{ 
+                                                            width: `${(scenarios.filter(s => s.risk_level === 'عالي').length / scenarios.length) * 100}%` 
+                                                        }}
+                                                    ></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </AnimatedCard>
+                                </div>
+                                
+                                {/* آخر السيناريوهات */}
+                                {scenarios.length > 0 && (
+                                    <AnimatedCard delay={700} className="mt-8">
+                                        <h3 className="text-lg font-bold text-white mb-4">
+                                            <i className="fas fa-history ml-2 text-green-500"></i>
+                                            أحدث السيناريوهات
+                                        </h3>
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full">
+                                                <thead>
+                                                    <tr className="border-b border-gray-700">
+                                                        <th className="text-right py-3 text-gray-400">الاسم</th>
+                                                        <th className="text-right py-3 text-gray-400">المحصول</th>
+                                                        <th className="text-right py-3 text-gray-400">التكلفة</th>
+                                                        <th className="text-right py-3 text-gray-400">الربح</th>
+                                                        <th className="text-right py-3 text-gray-400">الحالة</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {scenarios.slice(0, 5).map((scenario, index) => (
+                                                        <tr key={scenario.id} className="border-b border-gray-800 hover:bg-gray-800/50">
+                                                            <td className="py-3 text-white">{scenario.name}</td>
+                                                            <td className="py-3 text-gray-300">{scenario.crop_type}</td>
+                                                            <td className="py-3 text-yellow-400">{scenario.total_cost?.toLocaleString() || '0'} ج</td>
+                                                            <td className="py-3">
+                                                                <span className={scenario.expected_profit > 0 ? 'profit-positive' : 'profit-negative'}>
+                                                                    {scenario.expected_profit?.toLocaleString() || '0'} ج
+                                                                </span>
+                                                            </td>
+                                                            <td className="py-3">
+                                                                <span className="text-green-400">{scenario.status}</span>
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </AnimatedCard>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </AnimatedPage>
+            ));
+            
+            // ℹ️ **صفحة عن المنصة**
+            const AboutPage = React.memo(() => (
+                <AnimatedPage animation="fade-in" delay={100}>
+                    <div className="container mx-auto px-4 py-8">
+                        <div className="max-w-4xl mx-auto">
+                            <div className="card p-8 mb-6 card-glow">
+                                <h1 className="text-3xl font-bold text-white mb-6 text-center">
+                                    <i className="fas fa-info-circle ml-2 text-green-500"></i>
+                                    عن المنصة الذكية للزراعة
+                                </h1>
+                                
+                                <div className="space-y-6">
+                                    <div>
+                                        <h2 className="text-xl font-bold text-white mb-3">🎯 المهمة والرؤية</h2>
+                                        <p className="text-gray-300 leading-relaxed">
+                                            تهدف المنصة الذكية للزراعة إلى تقديم حلول تقنية متكاملة للمزارعين والمستثمرين في القطاع الزراعي.
+                                            نحن نؤمن بأن مستقبل الزراعة يعتمد على دمج التقنيات الحديثة مع الخبرة التقليدية.
+                                        </p>
+                                    </div>
+                                    
+                                    <div>
+                                        <h2 className="text-xl font-bold text-white mb-3">✨ المميزات</h2>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                            <div className="bg-gray-800/50 p-4 rounded-lg">
+                                                <i className="fas fa-calculator text-green-500 text-2xl mb-2"></i>
+                                                <h3 className="font-bold text-white mb-1">تحليل مالي دقيق</h3>
+                                                <p className="text-gray-400 text-sm">حساب التكاليف والأرباح المتوقعة</p>
+                                            </div>
+                                            
+                                            <div className="bg-gray-800/50 p-4 rounded-lg">
+                                                <i className="fas fa-cloud-sun text-blue-500 text-2xl mb-2"></i>
+                                                <h3 className="font-bold text-white mb-1">تحليل جوي متقدم</h3>
+                                                <p className="text-gray-400 text-sm">تنبؤات الطقس والظروف المناخية</p>
+                                            </div>
+                                            
+                                            <div className="bg-gray-800/50 p-4 rounded-lg">
+                                                <i className="fas fa-seedling text-yellow-500 text-2xl mb-2"></i>
+                                                <h3 className="font-bold text-white mb-1">إدارة المحاصيل</h3>
+                                                <p className="text-gray-400 text-sm">معلومات مفصلة عن جميع المحاصيل</p>
+                                            </div>
+                                            
+                                            <div className="bg-gray-800/50 p-4 rounded-lg">
+                                                <i className="fas fa-chart-line text-purple-500 text-2xl mb-2"></i>
+                                                <h3 className="font-bold text-white mb-1">لوحة تحكم شاملة</h3>
+                                                <p className="text-gray-400 text-sm">إحصائيات وتقارير متكاملة</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <h2 className="text-xl font-bold text-white mb-3">👥 فريق العمل</h2>
+                                        <p className="text-gray-300">
+                                            فريق من الخبراء في مجالات الزراعة والتقنية والتحليل المالي، يعملون معاً لتطوير حلول مبتكرة.
+                                        </p>
+                                    </div>
+                                    
+                                    <div className="text-center mt-8">
+                                        <button
+                                            onClick={() => navigateToPage('home')}
+                                            className="btn-primary px-6"
+                                        >
+                                            <i className="fas fa-home ml-2"></i>
+                                            العودة للرئيسية
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </AnimatedPage>
+            ));
+            
+            // 🎯 **التطبيق الرئيسي**
+            return (
+                <div className="min-h-screen flex flex-col">
+                    <Header />
+                    
+                    <main className="flex-1 py-4">
+                        {currentPage === 'home' && <HomePage />}
+                        {currentPage === 'scenarios' && <ScenariosPage />}
+                        {currentPage === 'weather' && <WeatherAnalysisPage />}
+                        {currentPage === 'profile' && <ProfilePage />}
+                        {currentPage === 'dashboard' && <DashboardPage />}
+                        {currentPage === 'about' && <AboutPage />}
+                    </main>
+                    
+                    <footer className="footer-gradient text-white py-6 text-center mt-12 fade-in">
+                        <div className="container mx-auto">
+                            <p className="flex items-center justify-center space-x-2 text-lg">
+                                <i className="fas fa-seedling text-green-500"></i>
+                                <span>© 2026 المنصة الذكية للزراعة - نظام التحليل والتنبؤ المتكامل</span>
+                            </p>
+                            <p className="text-gray-400 text-sm mt-2">تخطيط ذكي لمستقبل زراعي مستدام</p>
+                        </div>
+                    </footer>
+                    
+                    {/* مودال تسجيل الدخول */}
+                    <AuthModal 
+                        isOpen={showAuthModal}
+                        onClose={() => setShowAuthModal(false)}
+                        onSuccess={handleAuthSuccess}
+                    />
+                    
+                    {/* مودال إنشاء/تعديل سيناريو */}
+                    <CreateScenarioModal 
+                        isOpen={showCreateScenarioModal}
+                        onClose={() => {
+                            setShowCreateScenarioModal(false);
+                            setEditScenario(null);
+                        }}
+                        onSuccess={handleScenarioSuccess}
+                        editScenario={editScenario}
+                    />
+                    
+                    {/* مودال عرض تفاصيل السيناريو */}
+                    <ScenarioDetailsModal 
+                        scenario={selectedScenario}
+                        isOpen={showScenarioDetails}
+                        onClose={() => {
+                            setShowScenarioDetails(false);
+                            setSelectedScenario(null);
+                        }}
+                        onEdit={(scenario) => {
+                            setEditScenario(scenario);
+                            setShowCreateScenarioModal(true);
+                        }}
+                        onDelete={handleDeleteScenario}
+                    />
+                </div>
+            );
+        }
+
+        // تشغيل التطبيق
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
